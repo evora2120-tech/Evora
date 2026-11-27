@@ -1,0 +1,13 @@
+---
+import Base from './Base.astro';
+import { base } from '../config';
+
+const { frontmatter } = Astro.props;
+const path = Astro.url.pathname.slice(base.length) || '/';
+---
+<Base title={frontmatter.title} description={frontmatter.description} path={path}>
+  <article class="prose">
+    <h1>{frontmatter.title}</h1>
+    <slot />
+  </article>
+</Base>

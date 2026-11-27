@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { href, site } from '../../config';
+import { byDate, breadcrumbLd } from '../../lib/catalog';
+
+const guides = (await getCollection('guides')).sort(byDate);
+const ld = [breadcrumbLd([{ name: site.name, path: '/' }, { name: 'Guides', path: '/guides/' }])];
+---
+<Base
+  title="Buying guides"
+  description="Short buying guides that compare products by what you need."
+  path="/guides/"
+  noindex={guides.length === 0}
+  jsonld={ld}
+>
+  <h1>Buying guides</h1>
+  {guides.length > 0 ? (
+    <ul class="guide-list" style="margin-top: 2rem">
+      {guides.map((g) => (
+        <li>
+          <a href={href(`/guides/${g.id}/`)}>{g.data.title}</a>
+          <p>{g.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="empty" style="margin-top: 1.5rem">The first guides are on their way.</p>
+  )}
+</Base>

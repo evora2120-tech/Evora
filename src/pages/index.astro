@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { site, categories, href, abs } from '../config';
+import { byDate } from '../lib/catalog';
+
+const products = (await getCollection('products')).sort(byDate);
+const guides = (await getCollection('guides')).sort(byDate);
+const latest = products.slice(0, 24);
+const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: abs('/') }];
+---
+<Base title={site.name} path="/" jsonld={ld}>
+  <section class="intro">
+    <h1>Product picks you can compare before you buy.</h1>
+    <p>
+      Evora gathers details from Amazon listings, such as features and customer ratings, and sorts them into short
+      guides by what you need. If you buy through our links, we may earn a commission at no extra cost to you.{' '}
+      <a href={href('/how-we-pick/')}>How we pick products</a>
+    </p>
+    <nav class="shelf" aria-label="Browse by category">
+      {categories.map((c) => <a href={href(`/category/${c.slug}/`)}>{c.title}</a>)}
+    </nav>
+  </section>
+
+  {guides.length > 0 && (
+    <section>
+      <h2>Buying guides</h2>
+      <ul class="guide-list">
+        {guides.slice(0, 6).map((g) => (
+          <li>
+            <a href={href(`/guides/${g.id}/`)}>{g.data.title}</a>
+            <p>{g.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section>
+    <h2>Latest picks</h2>
+    {latest.length > 0 ? (
+      <div class="grid">{latest.map((p) => <ProductCard product={p} />)}</div>
+    ) : (
+      <p class="empty">New picks are added regularly. Check back soon.</p>
+    )}
+  </section>
+</Base>

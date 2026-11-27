@@ -1,0 +1,37 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// Only title and amazonUrl are required, so one incomplete file from an
+// automation can never break the whole build.
+const products = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/products' }),
+  schema: z.object({
+    title: z.string(),
+    amazonUrl: z.string(),
+    category: z.string().default('more-picks'),
+    image: z.string().optional(),
+    imageAlt: z.string().default(''),
+    summary: z.string().default(''),
+    bestFor: z.string().optional(),
+    pros: z.array(z.string()).default([]),
+    cons: z.array(z.string()).default([]),
+    date: z.coerce.date().default(new Date(0)),
+    // Product pages stay out of Google until this is true.
+    indexed: z.boolean().default(false),
+  }),
+});
+
+const guides = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/guides' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    category: z.string().optional(),
+    // Product file names (without .md) to list under the guide.
+    products: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { products, guides };

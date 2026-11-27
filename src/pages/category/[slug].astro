@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { href, slugify, site } from '../../config';
+import { buildCategories, categoryIndexable, breadcrumbLd, byDate } from '../../lib/catalog';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  const guides = await getCollection('guides');
+  return buildCategories(products).map((category) => ({
+    params: { slug: category.slug },
+    props: {
+      category,
+      guides: guides
+        .filter((g) => g.data.category && slugify(g.data.category) === category.slug)
+        .sort(byDate),
+    },
+  }));
+}
+
+const { category, guides } = Astro.props;
+const path = `/category/${category.slug}/`;
+const description =
+  category.intro ||
+  `${category.title} picks from Amazon, with features and customer ratings gathered in one place.`;
+const ld = [breadcrumbLd([{ name: site.name, path: '/' }, { name: category.title, path }])];
+---
+<Base title={category.title} description={description} path={path} noindex={!categoryIndexable(category)} jsonld={ld}>
+  <p class="crumbs"><a href={href('/')}>Home</a> / {category.title}</p>
+  <h1>{category.title}</h1>
+  {category.intro && <p class="prose">{category.intro}</p>}
+
+  {guides.length > 0 && (
+    <section>
+      <h2>Guides</h2>
+      <ul class="guide-list">
+        {guides.map((g) => (
+          <li>
+            <a href={href(`/guides/${g.id}/`)}>{g.data.title}</a>
+            <p>{g.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section>
+    <h2>All picks</h2>
+    {category.products.length > 0 ? (
+      <div class="grid">{category.products.map((p) => <ProductCard product={p} />)}</div>
+    ) : (
+      <p class="empty">No picks here yet. Browse the other categories in the meantime.</p>
+    )}
+  </section>
+</Base>

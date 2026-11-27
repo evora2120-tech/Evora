@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { href, slugify, site } from '../../config';
+import { buildCategories, breadcrumbLd, byDate } from '../../lib/catalog';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  return products.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const all = await getCollection('products');
+const catSlug = slugify(d.category);
+const category = buildCategories(all).find((c) => c.slug === catSlug)!;
+const related = all
+  .filter((p) => p.id !== entry.id && slugify(p.data.category) === catSlug)
+  .sort(byDate)
+  .slice(0, 4);
+const path = `/product/${entry.id}/`;
+const description = (d.summary || d.title).slice(0, 155);
+const ld = [
+  breadcrumbLd([
+    { name: site.name, path: '/' },
+    { name: category.title, path: `/category/${catSlug}/` },
+    { name: d.title, path },
+  ]),
+];
+---
+<Base title={d.title} description={description} path={path} noindex={!d.indexed} jsonld={ld} image={d.image}>
+  <p class="crumbs">
+    <a href={href('/')}>Home</a> / <a href={href(`/category/${catSlug}/`)}>{category.title}</a>
+  </p>
+  <div class="product">
+    <div class="media">
+      {d.image && <img src={d.image} alt={d.imageAlt || d.title} width="800" height="1200" decoding="async" />}
+    </div>
+    <div class="facts">
+      <h1>{d.title}</h1>
+      {d.summary && <p class="lede">{d.summary}</p>}
+      {d.bestFor && <p class="best-for"><strong>Best for:</strong> {d.bestFor}</p>}
+      {(d.pros.length > 0 || d.cons.length > 0) && (
+        <div class="proscons">
+          {d.pros.length > 0 && (
+            <div class="pros">
+              <h2>Pros</h2>
+              <ul>{d.pros.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          )}
+          {d.cons.length > 0 && (
+            <div class="cons">
+              <h2>Cons</h2>
+              <ul>{d.cons.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          )}
+        </div>
+      )}
+      <div class="prose"><Content /></div>
+      <p><a class="btn" href={d.amazonUrl} rel="sponsored nofollow noopener" target="_blank">View on Amazon</a></p>
+      <p class="fineprint">
+        Prices and availability change often, so check the current details on Amazon. {site.disclosure}
+      </p>
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <section class="related">
+      <h2>More in {category.title}</h2>
+      <div class="grid">{related.map((p) => <ProductCard product={p} />)}</div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,67 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '../styles/global.css';
+import { site, categories, href, abs } from '../config';
+
+interface Props {
+  title: string;
+  description?: string;
+  path: string;
+  noindex?: boolean;
+  jsonld?: object[];
+  image?: string;
+}
+const { title, description = site.description, path, noindex = false, jsonld = [], image } = Astro.props;
+const fullTitle = path === '/' ? `${site.name}: ${site.tagline}` : `${title} | ${site.name}`;
+const canonical = abs(path);
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href={href('/')}>{site.name}</a>
+        <nav aria-label="Main">
+          <a href={href('/guides/')}>Guides</a>
+          {categories.map((c) => <a href={href(`/category/${c.slug}/`)}>{c.title}</a>)}
+          <a href={href('/about/')}>About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>{site.disclosure}</p>
+        <nav aria-label="Site information">
+          <a href={href('/about/')}>About</a>
+          <a href={href('/how-we-pick/')}>How we pick products</a>
+          <a href={href('/disclosure/')}>Affiliate disclosure</a>
+          <a href={href('/privacy/')}>Privacy</a>
+          {site.contactEmail && <a href={`mailto:${site.contactEmail}`}>Contact</a>}
+        </nav>
+        <p>© {year} {site.name}. Product names and images belong to their owners.</p>
+      </div>
+    </footer>
+  </body>
+</html>

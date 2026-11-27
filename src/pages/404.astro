@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../config';
+---
+<Base title="Page not found" path="/404/" noindex>
+  <h1>Page not found</h1>
+  <p class="empty" style="margin-top: 1.25rem">
+    This page may have moved. Go to the <a href={href('/')}>home page</a> or browse the
+    <a href={href('/guides/')}>buying guides</a>.
+  </p>
+</Base>

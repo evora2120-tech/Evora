@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { href, abs, site } from '../../config';
+import { breadcrumbLd } from '../../lib/catalog';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const all = await getCollection('products');
+const picks = d.products.map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined);
+const path = `/guides/${entry.id}/`;
+const date = d.date.toISOString().slice(0, 10);
+const image = picks.find((p) => p.data.image)?.data.image;
+const ld = [
+  breadcrumbLd([
+    { name: site.name, path: '/' },
+    { name: 'Guides', path: '/guides/' },
+    { name: d.title, path },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: d.title,
+    description: d.description,
+    datePublished: date,
+    dateModified: date,
+    author: { '@type': 'Organization', name: site.name },
+    publisher: { '@type': 'Organization', name: site.name },
+    mainEntityOfPage: abs(path),
+    ...(image ? { image } : {}),
+  },
+];
+---
+<Base title={d.title} description={d.description} path={path} jsonld={ld} image={image}>
+  <p class="crumbs"><a href={href('/')}>Home</a> / <a href={href('/guides/')}>Guides</a></p>
+  <article>
+    <h1>{d.title}</h1>
+    <p class="meta">By {site.name}, {date}. <a href={href('/how-we-pick/')}>How we pick products</a></p>
+    <div class="prose"><Content /></div>
+    {picks.length > 0 && (
+      <ul class="picks">
+        {picks.map((p) => (
+          <li class="pick">
+            <a class="pic" href={href(`/product/${p.id}/`)} tabindex="-1" aria-hidden="true">
+              {p.data.image && <img src={p.data.image} alt="" loading="lazy" decoding="async" width="400" height="600" />}
+            </a>
+            <div>
+              <h3><a href={href(`/product/${p.id}/`)}>{p.data.title}</a></h3>
+              {p.data.summary && <p>{p.data.summary}</p>}
+              <a class="btn" href={p.data.amazonUrl} rel="sponsored nofollow noopener" target="_blank">View on Amazon</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+    <p class="fineprint" style="margin-top: 2.5rem">{site.disclosure}</p>
+  </article>
+</Base>
