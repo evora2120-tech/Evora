@@ -133,3 +133,5 @@ section > h2 { margin-bottom: 1.25rem; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.img-note { margin: .5rem 0 0; font-size: .8125rem; color: var(--muted, #5b6472); }

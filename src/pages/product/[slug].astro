@@ -37,6 +37,7 @@ const ld = [
   <div class="product">
     <div class="media">
       {d.image && <img src={d.image} alt={d.imageAlt || d.title} width="800" height="1200" decoding="async" />}
+      {d.image && <p class="img-note">Illustrative image. See the Amazon listing for exact product details.</p>}
     </div>
     <div class="facts">
       <h1>{d.title}</h1>
