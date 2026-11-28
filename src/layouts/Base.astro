@@ -34,12 +34,17 @@ const year = new Date().getFullYear();
     {image && <meta property="og:image" content={image} />}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
+    <style>
+      .top .wrap { align-items: center; }
+      .brand { display: inline-flex; align-items: center; gap: 0.6rem; }
+      .logo { width: 40px; height: 40px; border-radius: 8px; }
+    </style>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="wrap">
-        <a class="brand" href={href('/')}>{site.name}</a>
+        <a class="brand" href={href('/')}><img class="logo" src={href('/logo.svg')} alt="" width="40" height="40" />{site.name}</a>
         <nav aria-label="Main">
           <a href={href('/guides/')}>Guides</a>
           {categories.map((c) => <a href={href(`/category/${c.slug}/`)}>{c.title}</a>)}
