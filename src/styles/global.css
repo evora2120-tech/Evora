@@ -1,10 +1,10 @@
 :root {
-  --paper: #f2f3f0;
-  --ink: #1b2433;
-  --muted: #566074;
-  --line: #d6dad3;
-  --tile: #e4e7e1;
-  --cta: #0e6b64;
+  --paper: #ffffff;
+  --ink: #14202b;
+  --muted: #55606b;
+  --line: #e3e7ea;
+  --tile: #f1f3f4;
+  --cta: #0b5d57;
   --cta-ink: #ffffff;
   --mark: #e4572e;
   --display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
