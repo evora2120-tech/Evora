@@ -15,6 +15,21 @@ const { title, description = site.description, path, noindex = false, jsonld = [
 const fullTitle = path === '/' ? `${site.name}: ${site.tagline}` : `${title} | ${site.name}`;
 const canonical = abs(path);
 const year = new Date().getFullYear();
+const ogImage = image ?? abs('/og-default.png');
+const siteLd = path === '/'
+  ? [
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: abs('/') },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: site.name,
+        url: abs('/'),
+        logo: abs('/logo-512.png'),
+        sameAs: ['https://www.pinterest.com/evora2120/'],
+      },
+    ]
+  : [];
+const allLd = [...siteLd, ...jsonld];
 ---
 <!doctype html>
 <html lang="en">
@@ -25,15 +40,16 @@ const year = new Date().getFullYear();
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex,follow" />}
-    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('/logo.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={href('/logo-512.png')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={image} />}
-    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
-    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {allLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
     <style>
       .top .wrap { align-items: center; }
       .brand { display: inline-flex; align-items: center; gap: 0.6rem; }
