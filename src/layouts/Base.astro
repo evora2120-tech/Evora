@@ -50,6 +50,13 @@ const allLd = [...siteLd, ...jsonld];
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     {allLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-J2BZ96JR59"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-J2BZ96JR59');
+    </script>
     <style>
       .top .wrap { align-items: center; }
       .brand { display: inline-flex; align-items: center; gap: 0.6rem; }
