@@ -52,7 +52,7 @@ const ld = [
   <section>
     <h2>All picks</h2>
     {category.products.length > 0 ? (
-      <div class="grid">{category.products.map((p) => <ProductCard product={p} />)}</div>
+      <div class="grid">{category.products.map((p, i) => <ProductCard product={p} priority={i < 2} />)}</div>
     ) : (
       <p class="empty">No picks here yet. Browse the other categories in the meantime.</p>
     )}

@@ -40,7 +40,7 @@ const ld = [pageLd('CollectionPage', { name: `${site.name}: ${site.tagline}`, de
   <section>
     <h2>Latest picks</h2>
     {latest.length > 0 ? (
-      <div class="grid">{latest.map((p) => <ProductCard product={p} />)}</div>
+      <div class="grid">{latest.map((p, i) => <ProductCard product={p} priority={i < 2} />)}</div>
     ) : (
       <p class="empty">New picks are added regularly. Check back soon.</p>
     )}
