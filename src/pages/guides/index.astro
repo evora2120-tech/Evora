@@ -2,14 +2,18 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { href, site } from '../../config';
-import { byDate, breadcrumbLd } from '../../lib/catalog';
+import { byDate, breadcrumbLd, pageLd } from '../../lib/catalog';
 
 const guides = (await getCollection('guides')).sort(byDate);
-const ld = [breadcrumbLd([{ name: site.name, path: '/' }, { name: 'Guides', path: '/guides/' }])];
+const description = 'Short buying guides that compare Amazon products by what you need, with features and customer ratings in one place.';
+const ld = [
+  pageLd('CollectionPage', { name: 'Buying guides', description, path: '/guides/' }),
+  breadcrumbLd([{ name: site.name, path: '/' }, { name: 'Guides', path: '/guides/' }]),
+];
 ---
 <Base
-  title="Buying guides"
-  description="Short buying guides that compare products by what you need."
+  title="Buying Guides: Compare Products by What You Need"
+  description={description}
   path="/guides/"
   noindex={guides.length === 0}
   jsonld={ld}

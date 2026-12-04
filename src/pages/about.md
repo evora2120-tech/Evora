@@ -1,6 +1,7 @@
 ---
 layout: ../layouts/Page.astro
 title: About Evora
+seoTitle: "About Us: Independent Amazon Product Picks"
 description: Evora is an independent product recommendation site that sorts Amazon products into short buying guides.
 ---
 Evora is an independent product recommendation site. We collect details about products sold on Amazon, such as features, descriptions and customer ratings, and organize them into short guides and product pages so you can compare options faster.

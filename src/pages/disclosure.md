@@ -1,6 +1,7 @@
 ---
 layout: ../layouts/Page.astro
 title: Affiliate disclosure
+seoTitle: "Affiliate Disclosure: How Our Amazon Links Work"
 description: How Evora earns commissions from Amazon links and what that means for you.
 ---
 Evora is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.

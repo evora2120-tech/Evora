@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { href, slugify, site } from '../../config';
-import { buildCategories, breadcrumbLd, byDate } from '../../lib/catalog';
+import { buildCategories, breadcrumbLd, byDate, pageLd } from '../../lib/catalog';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -23,6 +23,10 @@ const related = all
 const path = `/product/${entry.id}/`;
 const description = (d.summary || d.title).slice(0, 155);
 const ld = [
+  pageLd('ItemPage', { name: d.title, description, path }, {
+    ...(d.date.getTime() > 0 ? { datePublished: d.date.toISOString().slice(0, 10) } : {}),
+    ...(d.image ? { primaryImageOfPage: { '@type': 'ImageObject', url: d.image, caption: d.imageAlt || d.title } } : {}),
+  }),
   breadcrumbLd([
     { name: site.name, path: '/' },
     { name: category.title, path: `/category/${catSlug}/` },
@@ -30,7 +34,7 @@ const ld = [
   ]),
 ];
 ---
-<Base title={d.title} description={description} path={path} noindex={!d.indexed} jsonld={ld} image={d.image}>
+<Base title={d.seoTitle || d.title} description={description} path={path} noindex={!d.indexed} jsonld={ld} image={d.image}>
   <p class="crumbs">
     <a href={href('/')}>Home</a> / <a href={href(`/category/${catSlug}/`)}>{category.title}</a>
   </p>

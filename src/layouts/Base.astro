@@ -12,7 +12,9 @@ interface Props {
   image?: string;
 }
 const { title, description = site.description, path, noindex = false, jsonld = [], image } = Astro.props;
-const fullTitle = path === '/' ? `${site.name}: ${site.tagline}` : `${title} | ${site.name}`;
+// Add the site name only while the whole title stays within what Google shows (about 65 characters).
+const withSite = `${title} | ${site.name}`;
+const fullTitle = path === '/' ? `${site.name}: ${site.tagline}` : withSite.length <= 65 ? withSite : title;
 const canonical = abs(path);
 const year = new Date().getFullYear();
 const ogImage = image ?? abs('/og-default.png');
@@ -67,7 +69,7 @@ const allLd = [...siteLd, ...jsonld];
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="wrap">
-        <a class="brand" href={href('/')}><img class="logo" src={href('/logo.svg')} alt="" width="40" height="40" />{site.name}</a>
+        <a class="brand" href={href('/')}><img class="logo" src={href('/logo.svg')} alt="Evora logo" width="40" height="40" />{site.name}</a>
         <nav aria-label="Main">
           <a href={href('/guides/')}>Guides</a>
           {categories.map((c) => <a href={href(`/category/${c.slug}/`)}>{c.title}</a>)}

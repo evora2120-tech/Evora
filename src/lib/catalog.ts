@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { categories, slugify, abs } from '../config';
+import { categories, slugify, abs, site } from '../config';
 
 type Product = CollectionEntry<'products'>;
 
@@ -34,5 +34,34 @@ export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
     position: i + 1,
     name: it.name,
     item: abs(it.path),
+  })),
+});
+
+// A schema.org page node (WebPage, AboutPage, CollectionPage, ItemPage...) linked to the site.
+export const pageLd = (
+  type: string,
+  p: { name: string; description: string; path: string },
+  extra: Record<string, unknown> = {},
+) => ({
+  '@context': 'https://schema.org',
+  '@type': type,
+  name: p.name,
+  description: p.description,
+  url: abs(p.path),
+  inLanguage: 'en-US',
+  isPartOf: { '@type': 'WebSite', name: site.name, url: abs('/') },
+  publisher: { '@type': 'Organization', name: site.name, url: abs('/'), logo: abs('/logo-512.png') },
+  ...extra,
+});
+
+// The products listed on a page, in order.
+export const itemListLd = (products: Product[]) => ({
+  '@type': 'ItemList',
+  numberOfItems: products.length,
+  itemListElement: products.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: abs(`/product/${p.id}/`),
+    name: p.data.title,
   })),
 });

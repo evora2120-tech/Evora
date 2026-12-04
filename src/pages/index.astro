@@ -2,13 +2,13 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, categories, href, abs } from '../config';
-import { byDate } from '../lib/catalog';
+import { site, categories, href } from '../config';
+import { byDate, pageLd, itemListLd } from '../lib/catalog';
 
 const products = (await getCollection('products')).sort(byDate);
 const guides = (await getCollection('guides')).sort(byDate);
 const latest = products.slice(0, 24);
-const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: abs('/') }];
+const ld = [pageLd('CollectionPage', { name: `${site.name}: ${site.tagline}`, description: site.description, path: '/' }, { mainEntity: itemListLd(latest) })];
 ---
 <Base title={site.name} path="/" jsonld={ld}>
   <section class="intro">

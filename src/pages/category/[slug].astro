@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { href, slugify, site } from '../../config';
-import { buildCategories, categoryIndexable, breadcrumbLd, byDate } from '../../lib/catalog';
+import { buildCategories, categoryIndexable, breadcrumbLd, byDate, pageLd, itemListLd } from '../../lib/catalog';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -24,9 +24,13 @@ const path = `/category/${category.slug}/`;
 const description =
   category.intro ||
   `${category.title} picks from Amazon, with features and customer ratings gathered in one place.`;
-const ld = [breadcrumbLd([{ name: site.name, path: '/' }, { name: category.title, path }])];
+const seoTitle = `${category.title} picks: compare Amazon features and ratings`;
+const ld = [
+  pageLd('CollectionPage', { name: `${category.title} picks`, description, path }, { mainEntity: itemListLd(category.products) }),
+  breadcrumbLd([{ name: site.name, path: '/' }, { name: category.title, path }]),
+];
 ---
-<Base title={category.title} description={description} path={path} noindex={!categoryIndexable(category)} jsonld={ld}>
+<Base title={seoTitle} description={description} path={path} noindex={!categoryIndexable(category)} jsonld={ld}>
   <p class="crumbs"><a href={href('/')}>Home</a> / {category.title}</p>
   <h1>{category.title}</h1>
   {category.intro && <p class="prose">{category.intro}</p>}

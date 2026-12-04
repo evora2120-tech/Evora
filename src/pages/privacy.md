@@ -1,6 +1,7 @@
 ---
 layout: ../layouts/Page.astro
 title: Privacy
+seoTitle: "Privacy Policy: Cookies, Analytics and Your Data"
 description: What data Evora collects, which is very little, and how outside links work.
 ---
 Last updated: November 30, 2026.

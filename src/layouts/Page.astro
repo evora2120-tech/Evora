@@ -1,11 +1,22 @@
 ---
 import Base from './Base.astro';
-import { base } from '../config';
+import { base, site } from '../config';
+import { pageLd, breadcrumbLd } from '../lib/catalog';
 
 const { frontmatter } = Astro.props;
 const path = Astro.url.pathname.slice(base.length) || '/';
+// seoTitle is the longer title shown in Google; title stays the heading on the page.
+const seoTitle = frontmatter.seoTitle ?? frontmatter.title;
+const ld = [
+  pageLd(path === '/about/' ? 'AboutPage' : 'WebPage', {
+    name: frontmatter.title,
+    description: frontmatter.description,
+    path,
+  }),
+  breadcrumbLd([{ name: site.name, path: '/' }, { name: frontmatter.title, path }]),
+];
 ---
-<Base title={frontmatter.title} description={frontmatter.description} path={path}>
+<Base title={seoTitle} description={frontmatter.description} path={path} jsonld={ld}>
   <article class="prose">
     <h1>{frontmatter.title}</h1>
     <slot />
