@@ -8,6 +8,8 @@ const products = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/products' }),
   schema: z.object({
     title: z.string(),
+    // Longer title for Google results (about 50-60 characters). Falls back to title.
+    seoTitle: z.string().optional(),
     amazonUrl: z.string(),
     category: z.string().default('more-picks'),
     image: z.string().optional(),

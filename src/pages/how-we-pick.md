@@ -1,6 +1,7 @@
 ---
 layout: ../layouts/Page.astro
 title: How we pick products
+seoTitle: "How We Pick Products: Our Research Process"
 description: What information Evora uses to choose and describe products, and how automated tools are involved.
 ---
 ## What we look at

@@ -9,7 +9,7 @@ const page = href(`/product/${product.id}/`);
 ---
 <article class="card">
   <a class="pic" href={page} tabindex="-1" aria-hidden="true">
-    {d.image && <img src={d.image} alt="" loading="lazy" decoding="async" width="400" height="600" />}
+    {d.image && <img src={d.image} alt={d.imageAlt || d.title} loading="lazy" decoding="async" width="400" height="600" />}
   </a>
   <h3><a href={page}>{d.title}</a></h3>
   <a class="btn" href={d.amazonUrl} rel="sponsored nofollow noopener" target="_blank">View on Amazon</a>
