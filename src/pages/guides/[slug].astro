@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { href, abs, site } from '../../config';
 import { breadcrumbLd } from '../../lib/catalog';
+import { sized, srcset } from '../../lib/img';
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides');
@@ -48,7 +49,7 @@ const ld = [
         {picks.map((p) => (
           <li class="pick">
             <a class="pic" href={href(`/product/${p.id}/`)} tabindex="-1" aria-hidden="true">
-              {p.data.image && <img src={p.data.image} alt={p.data.imageAlt || p.data.title} loading="lazy" decoding="async" width="400" height="600" />}
+              {p.data.image && <img src={sized(p.data.image, 400)} srcset={srcset(p.data.image, [240, 400])} sizes="(min-width: 40rem) 11rem, 7.5rem" alt={p.data.imageAlt || p.data.title} loading="lazy" decoding="async" width="400" height="600" />}
             </a>
             <div>
               <h3><a href={href(`/product/${p.id}/`)}>{p.data.title}</a></h3>

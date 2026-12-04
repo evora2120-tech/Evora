@@ -1,15 +1,30 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { href } from '../config';
+import { sized, srcset } from '../lib/img';
 
-interface Props { product: CollectionEntry<'products'> }
-const { product } = Astro.props;
+// priority: set for the first cards on a page so they load right away
+// instead of waiting (they are what Google measures as the main content).
+interface Props { product: CollectionEntry<'products'>; priority?: boolean }
+const { product, priority = false } = Astro.props;
 const d = product.data;
 const page = href(`/product/${product.id}/`);
 ---
 <article class="card">
   <a class="pic" href={page} tabindex="-1" aria-hidden="true">
-    {d.image && <img src={d.image} alt={d.imageAlt || d.title} loading="lazy" decoding="async" width="400" height="600" />}
+    {d.image && (
+      <img
+        src={sized(d.image, 400)}
+        srcset={srcset(d.image, [240, 400, 600, 800])}
+        sizes="(min-width: 40rem) 14rem, 92vw"
+        alt={d.imageAlt || d.title}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+        decoding="async"
+        width="400"
+        height="600"
+      />
+    )}
   </a>
   <h3><a href={page}>{d.title}</a></h3>
   <a class="btn" href={d.amazonUrl} rel="sponsored nofollow noopener" target="_blank">View on Amazon</a>

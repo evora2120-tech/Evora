@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { href, slugify, site } from '../../config';
 import { buildCategories, breadcrumbLd, byDate, pageLd } from '../../lib/catalog';
+import { sized, srcset } from '../../lib/img';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -40,7 +41,7 @@ const ld = [
   </p>
   <div class="product">
     <div class="media">
-      {d.image && <img src={d.image} alt={d.imageAlt || d.title} width="800" height="1200" decoding="async" />}
+      {d.image && <img src={sized(d.image, 800)} srcset={srcset(d.image, [400, 600, 800, 1000])} sizes="(min-width: 48rem) 22rem, 92vw" alt={d.imageAlt || d.title} width="800" height="1200" fetchpriority="high" decoding="async" />}
       {d.image && <p class="img-note">Illustrative image. See the Amazon listing for exact product details.</p>}
     </div>
     <div class="facts">
