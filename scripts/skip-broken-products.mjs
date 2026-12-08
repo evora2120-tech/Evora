@@ -3,7 +3,7 @@
 // example a file from Make that was cut off half-way, so one bad file can't
 // stop the whole site from publishing. The file stays in the repo to be fixed.
 // On your own computer it only warns and never deletes anything.
-import { readdir, readFile, unlink } from 'node:fs/promises';
+import { readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const dir = 'src/content/products';
@@ -47,10 +47,21 @@ function problem(text) {
   return null;
 }
 
+// Make sometimes leaves the quotes off a text value. A colon inside it would
+// then break the page, so add the quotes before checking.
+const addQuotes = (text) =>
+  text.replace(
+    /^(title|seoTitle|imageAlt|summary|bestFor): +([^"'\s|>].*?)[ \t]*(?=\r?$)/gm,
+    (_, key, value) => `${key}: ${JSON.stringify(value)}`,
+  );
+
 let skipped = 0;
 for (const name of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {
   const file = join(dir, name);
-  const reason = problem(await readFile(file, 'utf8'));
+  const original = await readFile(file, 'utf8');
+  const text = addQuotes(original);
+  if (text !== original && process.env.CI) await writeFile(file, text);
+  const reason = problem(text);
   if (reason) {
     if (!process.env.CI) {
       console.log(`Warning: broken product page ${file}: ${reason}`);
