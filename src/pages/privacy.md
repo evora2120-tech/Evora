@@ -4,7 +4,7 @@ title: Privacy
 seoTitle: "Privacy Policy: Cookies, Analytics and Your Data"
 description: What data Evora collects, which is very little, and how outside links work.
 ---
-Last updated: November 30, 2026.
+Last updated: December 12, 2026.
 
 ## What this site collects
 
@@ -12,7 +12,7 @@ This site uses Google Analytics to understand how many people visit and which pa
 
 This site does not run advertising scripts, and it does not set cookies of its own. Fonts are served from the site itself, not from a third party.
 
-The site is hosted on GitHub Pages. GitHub may log visitor IP addresses to run and secure the service, under its own privacy policy.
+The site is hosted on Cloudflare Pages. Cloudflare may log visitor IP addresses to run and secure the service, under its own privacy policy.
 
 ## Links to other sites
 
