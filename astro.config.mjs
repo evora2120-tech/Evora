@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config';
 
-// Project-page address on GitHub Pages: https://evora2120-tech.github.io/Evora/
-// With a custom domain later: set `site` to it and `base` to '/'.
+// Hosted on Cloudflare Pages: https://evora-picks.pages.dev/
+// With a custom domain later: change `site` to it (keep `base` as '/').
 export default defineConfig({
-  site: 'https://evora2120-tech.github.io',
-  base: '/Evora',
+  site: 'https://evora-picks.pages.dev',
+  base: '/',
   trailingSlash: 'always',
 });

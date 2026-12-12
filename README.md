@@ -1,7 +1,8 @@
 # Evora
 
-Product picks site built with [Astro](https://astro.build), published on GitHub Pages.
-Address: https://evora2120-tech.github.io/Evora/
+Product picks site built with [Astro](https://astro.build), hosted on Cloudflare Pages.
+Address: https://evora-picks.pages.dev/
+Every push to `main` rebuilds and redeploys the site automatically.
 
 ## Add a product (this is what Make writes)
 
@@ -56,7 +57,7 @@ Guides are always indexed. `products` lists product file names without `.md`.
 ## Settings
 
 - `src/config.ts`: site name, categories, disclosure line, contact email (leave empty to hide the Contact link).
-- `astro.config.mjs`: `site` and `base`. With a custom domain, set `site` to it and `base` to `'/'`.
+- `astro.config.mjs`: `site` and `base`. With a custom domain, change `site` to it and keep `base` as `'/'`.
 
 ## Run locally
 
