@@ -4,6 +4,9 @@ Product picks site built with [Astro](https://astro.build), hosted on Cloudflare
 Address: https://evora-picks.pages.dev/
 Every push to `main` rebuilds and redeploys the site automatically.
 
+The old address https://evora2120-tech.github.io/Evora/ only holds redirect pages that send visitors to the new address
+(`.github/workflows/redirect-old-address.yml` and `scripts/make-redirects.mjs`). Don't edit those unless the address changes.
+
 ## Add a product (this is what Make writes)
 
 Create one file per product at `src/content/products/<file-name>.md`.
