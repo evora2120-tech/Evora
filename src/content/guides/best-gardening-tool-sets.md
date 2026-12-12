@@ -14,17 +14,23 @@ A good gardening tool set saves you from buying one hand tool at a time, and it 
 
 ## Our picks at a glance
 
-- **Best complete starter set and gift:** [Grenebo 9-Piece Stainless Steel Gardening Tool Set with Floral Storage Bag](/product/grenebo-gardening-tool-set-with-bag-53/)
-- **Best single hand tool for planting:** [Fiskars Ergo Garden Trowel](/product/fiskars-ergo-garden-hand-trowel-52/)
-- **Best for spot weeding paths and patios:** [Propane weed torch with detachable long arm](/product/propane-weed-torch-detachable-long-arm-51/)
+| Best for | Our pick | Keep in mind |
+|---|---|---|
+| Complete starter set or gift | [Grenebo 9-piece set with bag](/product/grenebo-gardening-tool-set-with-bag-53/) | Clean tools after use; keep the bag dry |
+| Planting in pots and beds | [Fiskars Ergo trowel](/product/fiskars-ergo-garden-hand-trowel-52/) | A single tool only |
+| Spot weeding paths and patios | [Propane weed torch](/product/propane-weed-torch-detachable-long-arm-51/) | Open flame; check what is in the box |
 
 ## What to look for in a gardening tool set
 
 ### Tool material
 
-Most hand tools are made from stainless steel, carbon steel or cast aluminum. Stainless steel resists rust better than plain carbon steel, which makes it a sensible choice if your tools sit in a shed or get left out in damp weather. Cast aluminum is light and does not rust, which is easier on your wrist during a long planting session, though it can scratch or bend more easily than steel in stony or heavy clay soil.
+| Material | Good points | Watch out for |
+|---|---|---|
+| Stainless steel | Resists rust well; suits damp sheds | Still needs cleaning and drying |
+| Carbon steel | A common choice for hand tools | Rusts more easily than stainless steel |
+| Cast aluminum | Light, does not rust, easier on the wrist | Can scratch or bend in stony or clay soil |
 
-Whatever the metal, check how the head attaches to the handle. A tool that wobbles or bends at that joint is the first one to fail.
+**Tip:** whatever the metal, check how the head attaches to the handle. A tool that wobbles or bends at that joint is the first one to fail.
 
 ### Handles
 
@@ -32,15 +38,17 @@ Comfort matters more than most buyers expect, because you grip these tools for a
 
 ### What is in the set
 
-A useful starter set usually covers a handful of jobs:
+A useful starter set usually covers these jobs:
 
-- a trowel for digging and planting
-- a narrower tool for bulbs and seedlings
-- a cultivator or small rake for loosening soil
-- a weeder for pulling roots
-- snips or small pruners for tidying
+| Tool | What it does |
+|---|---|
+| Trowel | Digging and planting |
+| Narrow trowel | Bulbs and seedlings |
+| Cultivator or small rake | Loosening soil |
+| Weeder | Pulling roots |
+| Snips or small pruners | Tidying |
 
-Count the pieces against that list. A set padded with items you will never use is not a bargain, and a smaller set of sturdy tools often beats a big set of flimsy ones.
+Count the pieces against this list. A set padded with items you will never use is not a bargain, and a smaller set of sturdy tools often beats a big set of flimsy ones.
 
 ### Storage and carrying
 
@@ -72,14 +80,16 @@ This is not a hand tool, so it fills a different job from the other two picks. T
 
 - **Good to know:** the listing does not confirm that a propane tank or any needed adapter is included, so check the package contents before you buy. It is also a non-returnable item because of hazardous materials shipping rules.
 
-**Safety first:** a weed torch is a flame tool. Check your local fire rules before using one, never use it on dry grass, mulch, wooden fences or decks, keep a hose or bucket of water within reach, and follow the manufacturer's instructions. A torch burns off the top growth of weeds, so deep-rooted weeds can grow back and may still need pulling by hand.
+> **Safety first:** a weed torch is a flame tool. Check your local fire rules before using one, never use it on dry grass, mulch, wooden fences or decks, keep a hose or bucket of water within reach, and follow the manufacturer's instructions. A torch burns off the top growth of weeds, so deep-rooted weeds can grow back and may still need pulling by hand.
 
 ## Which one should you buy?
 
-- **You are starting from scratch or buying a gift:** a complete set with a storage bag, like the Grenebo set, covers the most jobs in one purchase.
-- **You have a few tools and need one reliable trowel:** a single hand trowel, like the Fiskars one, is the simplest upgrade.
-- **You have weeds in patio cracks and along paths:** a torch can save a lot of bending, as long as you are comfortable using a flame tool safely.
-- **You garden in pots or on a balcony:** you need very little, so a good trowel is usually enough to begin with.
+| If you... | Choose |
+|---|---|
+| Are starting from scratch or buying a gift | A full set with a bag, like the Grenebo |
+| Need one reliable trowel | A single trowel, like the Fiskars |
+| Have weeds in patio cracks and paths | A weed torch, if you are comfortable using a flame tool safely |
+| Garden in pots or on a balcony | A good trowel is usually enough to begin with |
 
 ## How to make garden tools last
 
