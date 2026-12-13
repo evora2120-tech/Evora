@@ -1,0 +1,320 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site, href } from '../config';
+import { byDate, pageLd } from '../lib/catalog';
+import { sized, srcset } from '../lib/img';
+import { quizStyles, quizQuestions } from '../lib/quiz';
+
+const products = (await getCollection('products')).sort(byDate);
+
+// Only what the browser needs to match products to a style.
+const catalog = products.map((p) => ({
+  id: p.id,
+  title: p.data.title,
+  alt: p.data.imageAlt || p.data.title,
+  img: p.data.image ? sized(p.data.image, 400) : '',
+  srcset: p.data.image ? srcset(p.data.image, [240, 400, 600]) ?? '' : '',
+  page: href(`/product/${p.id}/`),
+  amazon: p.data.amazonUrl,
+  styles: p.data.styles.map((s) => s.toLowerCase()),
+  text: [p.data.title, p.data.summary, p.data.bestFor ?? '', p.data.category].join(' ').toLowerCase(),
+}));
+
+const data = { styles: quizStyles, questions: quizQuestions, products: catalog };
+
+const title = 'What is your home decor style? Take the quiz';
+const description =
+  'Answer six quick questions to find your home decor style, get a color palette and decorating tips, and see matching picks from Evora.';
+const ld = [pageLd('WebPage', { name: title, description, path: '/style-quiz/' })];
+---
+<Base title={title} description={description} path="/style-quiz/" jsonld={ld}>
+  <div class="qz" id="quiz">
+    <div class="qz-head">
+      <h1>What is your home decor style?</h1>
+      <p class="qz-lede">Six quick questions. You get your style, a color palette, easy tips and picks to match.</p>
+    </div>
+
+    <noscript><p class="empty">The quiz needs JavaScript. You can still <a href={href('/guides/')}>browse our guides</a>.</p></noscript>
+
+    <section class="qz-panel" id="qz-start" hidden>
+      <button type="button" class="btn qz-go" id="qz-begin">Start the quiz</button>
+    </section>
+
+    <section class="qz-panel" id="qz-question" hidden aria-live="polite">
+      <p class="qz-progress" id="qz-progress"></p>
+      <div class="qz-bar" aria-hidden="true"><span id="qz-bar-fill"></span></div>
+      <fieldset class="qz-fieldset">
+        <legend id="qz-text"></legend>
+        <div class="qz-options" id="qz-options"></div>
+      </fieldset>
+      <div class="qz-nav">
+        <button type="button" class="qz-link" id="qz-back">Back</button>
+      </div>
+    </section>
+
+    <section class="qz-panel" id="qz-result" hidden aria-live="polite" tabindex="-1">
+      <p class="qz-kicker">Your decor style</p>
+      <h2 class="qz-title" id="qz-r-title"></h2>
+      <p class="qz-tagline" id="qz-r-tagline"></p>
+      <p class="qz-desc" id="qz-r-desc"></p>
+
+      <h3 class="qz-sub">Your palette</h3>
+      <ul class="qz-palette" id="qz-r-palette"></ul>
+
+      <h3 class="qz-sub">Easy ways to get the look</h3>
+      <ul class="qz-tips" id="qz-r-tips"></ul>
+
+      <h3 class="qz-sub">Picks that suit your style</h3>
+      <div class="grid" id="qz-r-picks"></div>
+      <p class="fineprint">{site.disclosure} Product matches are our best fit for each style, not a guarantee.</p>
+
+      <div class="qz-actions">
+        <button type="button" class="btn" id="qz-share">Share my result</button>
+        <button type="button" class="qz-secondary" id="qz-retake">Retake the quiz</button>
+      </div>
+      <p class="qz-status" id="qz-status" role="status"></p>
+
+      <h3 class="qz-sub">Other styles</h3>
+      <ul class="qz-others" id="qz-r-others"></ul>
+    </section>
+  </div>
+
+  <script type="application/json" id="quiz-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+
+  <script>
+    type Style = { slug: string; title: string; tagline: string; description: string; palette: string[]; tips: string[]; keywords: string[] };
+    type Option = { label: string; score: Record<string, number> };
+    type Question = { id: string; text: string; options: Option[] };
+    type Product = { id: string; title: string; alt: string; img: string; srcset: string; page: string; amazon: string; styles: string[]; text: string };
+
+    const data = JSON.parse(document.getElementById('quiz-data')!.textContent || '{}') as {
+      styles: Style[]; questions: Question[]; products: Product[];
+    };
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    const panels = { start: $('qz-start'), question: $('qz-question'), result: $('qz-result') };
+    const answers: number[] = [];
+    let current = 0;
+
+    function track(name: string, params: Record<string, unknown> = {}) {
+      const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+      if (typeof g === 'function') g('event', name, params);
+    }
+    function show(which: keyof typeof panels) {
+      (Object.keys(panels) as (keyof typeof panels)[]).forEach((k) => { panels[k].hidden = k !== which; });
+    }
+
+    function renderQuestion() {
+      const q = data.questions[current];
+      $('qz-progress').textContent = `Question ${current + 1} of ${data.questions.length}`;
+      $('qz-bar-fill').style.width = `${(current / data.questions.length) * 100}%`;
+      $('qz-text').textContent = q.text;
+      const box = $('qz-options');
+      box.replaceChildren();
+      q.options.forEach((opt, i) => {
+        const label = document.createElement('label');
+        label.className = 'qz-option';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'qz-answer';
+        input.value = String(i);
+        if (answers[current] === i) input.checked = true;
+        input.addEventListener('change', () => choose(i));
+        const span = document.createElement('span');
+        span.textContent = opt.label;
+        label.append(input, span);
+        box.append(label);
+      });
+      $('qz-back').hidden = current === 0;
+      show('question');
+      (box.querySelector('input') as HTMLInputElement | null)?.focus({ preventScroll: true });
+    }
+
+    function choose(i: number) {
+      answers[current] = i;
+      // Short pause so the choice is visible before moving on.
+      window.setTimeout(() => {
+        if (current < data.questions.length - 1) { current += 1; renderQuestion(); }
+        else finish();
+      }, 220);
+    }
+
+    function winner(): Style {
+      const totals: Record<string, number> = {};
+      data.styles.forEach((s) => { totals[s.slug] = 0; });
+      answers.forEach((a, qi) => {
+        const score = data.questions[qi].options[a]?.score ?? {};
+        for (const [slug, pts] of Object.entries(score)) totals[slug] = (totals[slug] ?? 0) + pts;
+      });
+      // Highest score wins. A tie goes to the style listed first.
+      return data.styles.reduce((best, s) => (totals[s.slug] > totals[best.slug] ? s : best), data.styles[0]);
+    }
+
+    function matches(style: Style): Product[] {
+      const scored = data.products.map((p) => {
+        let score = p.styles.includes(style.slug) ? 10 : 0;
+        for (const k of style.keywords) if (p.text.includes(k)) score += 1;
+        return { p, score };
+      });
+      const picks = scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score).map((x) => x.p);
+      // Too few matches: fill with the newest products so the page is never empty.
+      for (const p of data.products) {
+        if (picks.length >= 6) break;
+        if (!picks.includes(p)) picks.push(p);
+      }
+      return picks.slice(0, 6);
+    }
+
+    function card(p: Product): HTMLElement {
+      const art = document.createElement('article');
+      art.className = 'card';
+      const pic = document.createElement('a');
+      pic.className = 'pic';
+      pic.href = p.page;
+      pic.tabIndex = -1;
+      pic.setAttribute('aria-hidden', 'true');
+      if (p.img) {
+        const img = document.createElement('img');
+        img.src = p.img;
+        if (p.srcset) { img.srcset = p.srcset; img.sizes = '(min-width: 40rem) 14rem, 92vw'; }
+        img.alt = p.alt;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.width = 400; img.height = 600;
+        pic.append(img);
+      }
+      const h = document.createElement('h3');
+      const hl = document.createElement('a');
+      hl.href = p.page; hl.textContent = p.title;
+      h.append(hl);
+      const buy = document.createElement('a');
+      buy.className = 'btn';
+      buy.href = p.amazon;
+      buy.rel = 'sponsored nofollow noopener';
+      buy.target = '_blank';
+      buy.textContent = 'View on Amazon';
+      buy.addEventListener('click', () => track('quiz_pick_click', { product: p.id }));
+      art.append(pic, h, buy);
+      return art;
+    }
+
+    function showResult(style: Style, fromQuiz: boolean) {
+      $('qz-r-title').textContent = style.title;
+      $('qz-r-tagline').textContent = style.tagline;
+      $('qz-r-desc').textContent = style.description;
+
+      const pal = $('qz-r-palette'); pal.replaceChildren();
+      style.palette.forEach((hex) => {
+        const li = document.createElement('li');
+        const sw = document.createElement('span');
+        sw.className = 'qz-swatch'; sw.style.background = hex; sw.setAttribute('aria-hidden', 'true');
+        const cap = document.createElement('span'); cap.textContent = hex;
+        li.append(sw, cap); pal.append(li);
+      });
+
+      const tips = $('qz-r-tips'); tips.replaceChildren();
+      style.tips.forEach((t) => { const li = document.createElement('li'); li.textContent = t; tips.append(li); });
+
+      const grid = $('qz-r-picks'); grid.replaceChildren();
+      matches(style).forEach((p) => grid.append(card(p)));
+
+      const others = $('qz-r-others'); others.replaceChildren();
+      data.styles.filter((s) => s.slug !== style.slug).forEach((s) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `?style=${s.slug}`; a.textContent = s.title;
+        a.addEventListener('click', (e) => { e.preventDefault(); showResult(s, false); });
+        li.append(a); others.append(li);
+      });
+
+      history.replaceState(null, '', `${location.pathname}?style=${style.slug}`);
+      $('qz-status').textContent = '';
+      show('result');
+      panels.result.focus({ preventScroll: true });
+      panels.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (fromQuiz) track('quiz_complete', { style: style.slug });
+    }
+
+    function finish() {
+      $('qz-bar-fill').style.width = '100%';
+      showResult(winner(), true);
+    }
+
+    function reset() {
+      answers.length = 0; current = 0;
+      history.replaceState(null, '', location.pathname);
+      renderQuestion();
+      track('quiz_start');
+    }
+
+    $('qz-begin').addEventListener('click', () => { track('quiz_start'); renderQuestion(); });
+    $('qz-back').addEventListener('click', () => { if (current > 0) { current -= 1; renderQuestion(); } });
+    $('qz-retake').addEventListener('click', reset);
+    $('qz-share').addEventListener('click', async () => {
+      const url = location.href;
+      const title = $('qz-r-title').textContent || 'My decor style';
+      const status = $('qz-status');
+      try {
+        if (navigator.share) { await navigator.share({ title: `My decor style: ${title}`, url }); return; }
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link copied. Paste it anywhere to share your result.';
+      } catch {
+        status.textContent = 'Copy the link from your browser address bar to share.';
+      }
+      track('quiz_share');
+    });
+
+    // A shared link (?style=boho) opens the result directly.
+    const wanted = new URLSearchParams(location.search).get('style');
+    const shared = data.styles.find((s) => s.slug === wanted);
+    if (shared) showResult(shared, false);
+    else show('start');
+  </script>
+
+  <style is:global>
+    .qz { max-width: 44rem; }
+    .qz-lede { color: var(--muted); max-width: 52ch; margin: 1rem 0 0; }
+    .qz-head { margin-bottom: 2rem; }
+    .qz-panel { margin-top: 1.5rem; }
+    .qz-panel[hidden] { display: none; }
+    .qz-go { border: 0; cursor: pointer; font: inherit; font-weight: 600; padding: 0.85rem 1.5rem; }
+    .qz-progress { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.92rem; }
+    .qz-bar { height: 6px; background: var(--tile); border-radius: 999px; overflow: hidden; margin-bottom: 1.75rem; }
+    .qz-bar span { display: block; height: 100%; width: 0; background: var(--cta); transition: width 0.25s; }
+    .qz-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .qz-fieldset legend { font: 620 clamp(1.3rem, 3vw, 1.7rem)/1.25 var(--display); letter-spacing: -0.015em; padding: 0; margin-bottom: 1.25rem; }
+    .qz-options { display: grid; gap: 0.7rem; }
+    .qz-option { display: flex; align-items: center; gap: 0.8rem; border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .qz-option:hover { border-color: var(--ink); }
+    .qz-option:has(input:checked) { border-color: var(--cta); background: var(--tile); }
+    .qz-option:has(input:focus-visible) { outline: 3px solid var(--cta); outline-offset: 2px; }
+    .qz-option input { accent-color: var(--cta); width: 1.15rem; height: 1.15rem; flex: none; margin: 0; }
+    .qz-nav { margin-top: 1.25rem; }
+    .qz-link, .qz-secondary { font: inherit; cursor: pointer; }
+    .qz-link { background: none; border: 0; padding: 0.4rem 0; color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; }
+    .qz-link[hidden] { display: none; }
+    .qz-kicker { margin: 0; color: var(--muted); font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .qz-title { font-size: clamp(2rem, 5vw, 3rem); margin-top: 0.3rem; }
+    .qz-tagline { font: 600 1.2rem/1.3 var(--display); color: var(--cta); margin: 0.5rem 0 0; }
+    .qz-desc { max-width: 56ch; margin: 0.9rem 0 0; }
+    .qz-sub { font: 620 1.15rem/1.2 var(--display); margin: 2.25rem 0 0.8rem; }
+    .qz-palette { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.9rem; }
+    .qz-palette li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+    .qz-swatch { display: block; width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 1px solid var(--line); }
+    .qz-tips { margin: 0; padding-left: 1.2rem; max-width: 56ch; }
+    .qz-tips li + li { margin-top: 0.4rem; }
+    .qz-tips li::marker { color: var(--cta); }
+    .qz-panel .fineprint { margin-top: 1.25rem; }
+    .qz-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+    .qz-actions .btn { border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: 0.95rem; }
+    .qz-secondary { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 0.65rem 1.1rem; font-weight: 600; font-size: 0.95rem; }
+    .qz-secondary:hover { border-color: var(--ink); }
+    .qz-status { min-height: 1.5rem; margin: 0.75rem 0 0; color: var(--muted); font-size: 0.92rem; }
+    .qz-others { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .qz-others a { display: inline-block; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.95rem; font-size: 0.95rem; }
+    .qz-others a:hover { border-color: var(--ink); }
+    .quiz-promo { margin: 1.5rem 0 0; }
+    @media (prefers-reduced-motion: reduce) { .qz-bar span { transition: none; } }
+  </style>
+</Base>
