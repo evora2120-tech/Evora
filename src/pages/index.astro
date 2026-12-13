@@ -18,6 +18,7 @@ const ld = [pageLd('CollectionPage', { name: `${site.name}: ${site.tagline}`, de
       guides by what you need. If you buy through our links, we may earn a commission at no extra cost to you.{' '}
       <a href={href('/how-we-pick/')}>How we pick products</a>
     </p>
+    <p class="quiz-promo"><a class="btn" href={href('/style-quiz/')}>Take the 1-minute decor style quiz</a></p>
     <nav class="shelf" aria-label="Browse by category">
       {categories.map((c) => <a href={href(`/category/${c.slug}/`)}>{c.title}</a>)}
     </nav>

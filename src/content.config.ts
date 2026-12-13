@@ -16,6 +16,8 @@ const products = defineCollection({
     imageAlt: z.string().default(''),
     summary: z.string().default(''),
     bestFor: z.string().optional(),
+    // Optional style tags for the style quiz: farmhouse, boho, minimal, classic, festive.
+    styles: z.array(z.string()).default([]),
     pros: z.array(z.string()).default([]),
     cons: z.array(z.string()).default([]),
     date: z.coerce.date().default(new Date(0)),
