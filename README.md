@@ -39,6 +39,28 @@ Notes:
 - `indexed: false` keeps the page out of Google. Change it to `true` once the page has real content.
 - `category` can be any text. Starting categories are set in `src/config.ts`.
 
+## Room Studio (`/room-studio/`)
+
+A 2D room planner. To make a product show up in it, add these optional lines to its front matter.
+
+Furniture (sizes of the assembled product, in **inches**; `depth` is front to back, so a bed's length):
+
+```yaml
+furniture:
+  type: "sofa"   # sofa, bed, table, chair, wardrobe or desk
+  width: 84
+  depth: 36
+  height: 34     # optional, checked against the ceiling height
+```
+
+Only furniture with `width` and `depth` is recommended, so a product never gets offered without a fit check.
+
+Decorations are recognised from the title. To correct a wrong guess, add
+`decorType: "rug"` (rug, cushion, lamp, curtains, plant, wall-art, throw, bedding, table-decor, or none to hide it).
+
+Budget figures are Evora's own planning estimates by item type (`src/lib/room.ts`), not Amazon prices.
+Amazon prices may only be shown through Amazon's own links or API, so don't type prices in by hand.
+
 ## Add a guide
 
 Create `src/content/guides/<file-name>.md`:

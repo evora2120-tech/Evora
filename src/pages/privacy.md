@@ -4,7 +4,7 @@ title: Privacy
 seoTitle: "Privacy Policy: Cookies, Analytics and Your Data"
 description: What data Evora collects, which is very little, and how outside links work.
 ---
-Last updated: December 12, 2026.
+Last updated: December 15, 2026.
 
 ## What this site collects
 
@@ -13,6 +13,10 @@ This site uses Google Analytics to understand how many people visit and which pa
 This site does not run advertising scripts, and it does not set cookies of its own. Fonts are served from the site itself, not from a third party.
 
 The site is hosted on Cloudflare Pages. Cloudflare may log visitor IP addresses to run and secure the service, under its own privacy policy.
+
+## Room Studio
+
+A room photo you add in Room Studio is read by your own browser only. It is never uploaded, and it is gone when you close or reload the page. Your room size, layout, budget and picks are saved in your browser's local storage so you can come back to them. "Start over" deletes them.
 
 ## Links to other sites
 
