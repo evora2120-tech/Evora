@@ -1,6 +1,6 @@
 // Room Studio in the browser. Loaded only on /room-studio/.
 import {
-  presets, preset, decorInfo, situations, colorHex, nameColor,
+  presets, preset, typeInfo, decorInfo, situations, nameColor,
   fits, findSpot, placeSize, clamp, sum, budgetState,
   type Room, type DecorType, type Range, type FurnitureType,
 } from '../lib/room';
@@ -63,10 +63,39 @@ const estimate = (i: Item) => preset(i.preset)!.est;
 const others = (item: Item) => state.items.filter((o) => o !== item);
 const heightOf = (i: Item) => (i.product ? byId.get(i.product)?.furniture?.height : preset(i.preset)!.h);
 
+// ---------- Steps ----------
+const stepNames = ['Space', 'Furniture', 'Decor', 'List'];
+let step = 1;
+let maxStep = 1;
+const stepsEl = $('rs-steps');
+function renderSteps() {
+  stepsEl.replaceChildren(...stepNames.map((name, i) => {
+    const n = i + 1;
+    const b = el('button', { type: 'button', disabled: n > maxStep, onclick: () => go(n) }, el('b', { textContent: `Step ${n}` }), name);
+    if (n === step) b.setAttribute('aria-current', 'step');
+    return el('li', { className: n === step ? 'now' : n < step ? 'done' : '' }, b);
+  }));
+  document.querySelectorAll<HTMLElement>('.rs-step').forEach((s) => { s.hidden = Number(s.dataset.step) !== step; });
+  $('rs-back').hidden = step === 1;
+  $('rs-next').textContent = step === 1 ? 'Create my room' : step === 4 ? 'Back to my room' : step === 2 ? 'Next: style & decor' : 'Next: my list';
+  $('rs-bar').hidden = step === 1 || !state.room;
+}
+function go(n: number) {
+  if (n > 1 && !state.room) return;
+  step = n; maxStep = Math.max(maxStep, n);
+  render();
+  window.scrollTo({ top: $('rs').offsetTop - 10, behavior: 'smooth' });
+}
+$('rs-back').addEventListener('click', () => go(step - 1));
+$('rs-next').addEventListener('click', () => {
+  if (step === 1) ($('rs-form') as HTMLFormElement).requestSubmit();
+  else go(step === 4 ? 2 : step + 1);
+});
+
 // ---------- Room form ----------
 const dims = [['w', 'rs-w', 'rs-wi'], ['l', 'rs-l', 'rs-li'], ['h', 'rs-h', 'rs-hi']] as const;
 function fillForm() {
-  $<HTMLSelectElement>('rs-unit').value = state.unit;
+  document.querySelectorAll<HTMLInputElement>('input[name="unit"]').forEach((r) => { r.checked = r.value === state.unit; });
   document.querySelectorAll('.u-main').forEach((e) => { e.textContent = state.unit; });
   document.querySelectorAll<HTMLElement>('.u-in').forEach((e) => { e.hidden = state.unit === 'cm'; });
   for (const [k, main, extra] of dims) {
@@ -89,10 +118,10 @@ function setRoom(room: Room): string {
   const updates: [Item, Partial<Item>][] = [];
   for (const item of order) {
     const h = heightOf(item);
-    if (room.h && h && h > room.h) return `${nameOf(item)} is taller than that ceiling. Delete or replace it first.`;
+    if (room.h && h && h > room.h) return `Your ${nameOf(item).toLowerCase()} is taller than that ceiling. Remove or change it first.`;
     if (fits(room, item, placed)) { placed.push(item); continue; }
     const spot = item.locked ? null : placeSize(room, { w: item.turned ? item.d : item.w, d: item.turned ? item.w : item.d }, placed, item);
-    if (!spot) return `${nameOf(item)} would not fit in that size${item.locked ? ' where it is locked' : ''}. Unlock or delete it first.`;
+    if (!spot) return `Your ${nameOf(item).toLowerCase()} won't fit in that size${item.locked ? ' where it is locked. Unlock or remove it first' : '. Remove it or try a bigger room size'}.`;
     const { x, y, w, d, turned } = spot;
     updates.push([item, { x, y, w, d, turned }]);
     placed.push({ ...item, x, y, w, d, turned });
@@ -106,18 +135,28 @@ $('rs-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const w = readLength('rs-w', 'rs-wi'), l = readLength('rs-l', 'rs-li'), h = readLength('rs-h', 'rs-hi');
   const msg = $('rs-room-msg');
-  if (w < 48 || l < 48 || w > 600 || l > 600) { msg.textContent = `Enter a width and length between ${length(48)} and ${length(600)}.`; return; }
+  if (w < 48 || l < 48 || w > 600 || l > 600) { msg.textContent = `Please enter a width and length between ${length(48)} and ${length(600)}.`; return; }
   const first = !state.room;
   state.budget = Math.max(0, Number($<HTMLInputElement>('rs-budget').value) || 0);
   msg.textContent = setRoom({ w, l, h: h || undefined });
-  if (msg.textContent) return render();
+  if (msg.textContent) return;
   if (first && !state.items.length) situations.find((s) => s.id === state.situation)!.starter.forEach((id) => add(id, true));
   track('room_studio_layout', { situation: state.situation });
-  render();
-  $('rs-work').scrollIntoView({ behavior: 'smooth' });
+  go(2);
 });
-$('rs-budget').addEventListener('input', () => { state.budget = Math.max(0, Number($<HTMLInputElement>('rs-budget').value) || 0); if (state.room) render(); });
-$('rs-unit').addEventListener('change', () => { state.unit = $<HTMLSelectElement>('rs-unit').value as State['unit']; fillForm(); save(); if (state.room) render(); });
+$('rs-budget').addEventListener('input', () => { state.budget = Math.max(0, Number($<HTMLInputElement>('rs-budget').value) || 0); if (state.room) { save(); renderBudget(); } });
+document.querySelectorAll<HTMLInputElement>('input[name="unit"]').forEach((r) => r.addEventListener('change', () => {
+  const had = state.room;
+  const w = readLength('rs-w', 'rs-wi'), l = readLength('rs-l', 'rs-li'), h = readLength('rs-h', 'rs-hi');
+  state.unit = r.value as State['unit'];
+  if (!had) { // convert what was typed so far
+    const put = (main: string, extra: string, inches: number) => { $<HTMLInputElement>(main).value = !inches ? '' : state.unit === 'cm' ? String(Math.round(inches * 2.54)) : String(Math.floor(inches / 12)); $<HTMLInputElement>(extra).value = !inches || state.unit === 'cm' ? '' : String(inches % 12); };
+    put('rs-w', 'rs-wi', w); put('rs-l', 'rs-li', l); put('rs-h', 'rs-hi', h);
+    document.querySelectorAll('.u-main').forEach((e) => { e.textContent = state.unit; });
+    document.querySelectorAll<HTMLElement>('.u-in').forEach((e) => { e.hidden = state.unit === 'cm'; });
+  } else fillForm();
+  save();
+}));
 
 // ---------- Photo (never leaves the device) ----------
 $<HTMLInputElement>('rs-photo').addEventListener('change', (e) => {
@@ -127,6 +166,7 @@ $<HTMLInputElement>('rs-photo').addEventListener('change', (e) => {
   if (img.src) URL.revokeObjectURL(img.src);
   img.onload = () => {
     $('rs-photo-fig').hidden = false;
+    $('rs-drop-text').textContent = `✓ ${file.name}`;
     const c = el('canvas', { width: 32, height: 32 });
     const ctx = c.getContext('2d')!;
     ctx.drawImage(img, 0, 0, 32, 32);
@@ -137,26 +177,30 @@ $<HTMLInputElement>('rs-photo').addEventListener('change', (e) => {
       count.set(n, (count.get(n) || 0) + 1);
     }
     state.colors = [...count].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
-    $('rs-room-msg').textContent = `Colors we picked up from your photo: ${state.colors.join(', ')}. You can change them in step 4.`;
-    render();
+    $('rs-room-msg').style.color = 'var(--cta)';
+    $('rs-room-msg').textContent = `Nice. We spotted these colours in your photo: ${state.colors.join(', ')}. You can change them later.`;
+    save();
   };
-  img.onerror = () => { $('rs-room-msg').textContent = 'That photo could not be opened. Try a JPG or PNG.'; };
+  img.onerror = () => { $('rs-room-msg').textContent = "We couldn't open that photo. Please try a JPG or PNG."; };
   img.src = URL.createObjectURL(file);
 });
 
 // ---------- Items ----------
 function add(presetId: string, quiet = false) {
   const p = preset(presetId)!, room = state.room!;
-  if (room.h && p.h > room.h) { if (!quiet) say(`${p.label} is taller than your ceiling.`); return; }
+  if (room.h && p.h > room.h) { if (!quiet) say(`A ${p.label.toLowerCase()} is taller than your ceiling.`); return; }
   let turned = false;
   let spot = findSpot(room, p.w, p.d, state.items);
   if (!spot) { turned = true; spot = findSpot(room, p.d, p.w, state.items); }
-  if (!spot) { if (!quiet) say(`No free space for a ${p.label.toLowerCase()} (${sizeText(p.w, p.d)}). Move or delete something first.`); return; }
+  if (!spot) { if (!quiet) say(`There's no free space left for a ${p.label.toLowerCase()} (${sizeText(p.w, p.d)}). Move or remove something first.`); return; }
   const item: Item = { uid: state.next++, preset: p.id, ...spot, w: turned ? p.d : p.w, d: turned ? p.w : p.d, turned, locked: false, owned: false };
   state.items.push(item);
-  if (!quiet) { selected = item.uid; say(`${p.label} added.`); }
+  if (!quiet) { selected = item.uid; say(''); }
 }
-document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((b) => b.addEventListener('click', () => { add(b.dataset.add!); render(); }));
+$('rs-add').replaceChildren(...(Object.keys(typeInfo) as FurnitureType[]).map((k) => {
+  const info = typeInfo[k];
+  return el('button', { type: 'button', onclick: () => { add(info.first); render(); } }, el('span', { textContent: info.icon, ariaHidden: 'true' }), `Add ${info.label.toLowerCase()}`);
+}));
 
 // Move towards a point, sliding along walls and other items. Returns true if it moved.
 function moveTo(item: Item, x: number, y: number, snap = 3) {
@@ -176,7 +220,7 @@ function nudge(item: Item, dx: number, dy: number) {
 }
 function turn(item: Item) {
   const spot = placeSize(state.room!, { w: item.turned ? item.d : item.w, d: item.turned ? item.w : item.d }, others(item), { ...item, turned: !item.turned });
-  if (!spot || spot.turned === item.turned) return say('No room to turn this item.');
+  if (!spot || spot.turned === item.turned) return say("There isn't room to turn this.");
   Object.assign(item, { x: spot.x, y: spot.y, w: spot.w, d: spot.d, turned: spot.turned });
   say(spot.moved ? 'Turned, and moved to the nearest free spot.' : '');
   render();
@@ -184,16 +228,16 @@ function turn(item: Item) {
 // Change what an item is (another size or type, or a real product).
 function resize(item: Item, size: { w: number; d: number; h?: number }, change: Partial<Item>) {
   const spot = placeSize(state.room!, size, others(item), item);
-  if (!spot) return say('That size does not fit in your room as it is arranged.');
+  if (!spot) return say("That one won't fit in your room the way it's arranged now.");
   Object.assign(item, change, { x: spot.x, y: spot.y, w: spot.w, d: spot.d, turned: spot.turned });
   say(spot.moved ? 'Moved to the nearest spot where it fits.' : '');
   render();
 }
 function remove(item: Item) {
-  if (item.locked) return say('Unlock this item to delete it.');
+  if (item.locked) return say('Unlock this item to remove it.');
   state.items = others(item);
   selected = 0;
-  say(`${nameOf(item)} deleted.`);
+  say(`${nameOf(item)} removed.`);
   render();
 }
 
@@ -202,31 +246,37 @@ const plan = $('rs-plan') as unknown as SVGSVGElement;
 const groups = new Map<number, SVGGElement>();
 function draw(target: SVGSVGElement, interactive: boolean) {
   const room = state.room!;
-  const pad = 3;
-  target.setAttribute('viewBox', `${-pad} ${-pad} ${room.w + pad * 2} ${room.l + pad * 2}`);
+  const big = Math.max(room.w, room.l);
+  const pad = big / 9;
+  target.setAttribute('viewBox', `${-pad} ${-pad * 0.7} ${room.w + pad * 1.7} ${room.l + pad * 1.4}`);
   const palette = data.styles.find((s) => s.slug === state.style)!.palette;
   const floor = svg('rect', { x: 0, y: 0, width: room.w, height: room.l, class: 'rs-floor' });
   if (!interactive) floor.setAttribute('style', `fill:${palette[0]}`);
   target.replaceChildren(floor);
+  const fs = big / 30;
+  const top = svg('text', { x: room.w / 2, y: -fs * 1.1, 'font-size': fs, class: 'rs-dim' });
+  top.textContent = length(room.w);
+  const left = svg('text', { x: -fs * 1.2, y: room.l / 2, 'font-size': fs, class: 'rs-dim', transform: `rotate(-90 ${-fs * 1.2} ${room.l / 2})` });
+  left.textContent = length(room.l);
+  target.append(top, left);
   if (interactive) {
     for (let x = 12; x < room.w; x += 12) target.append(svg('line', { x1: x, y1: 0, x2: x, y2: room.l, class: 'rs-grid' }));
     for (let y = 12; y < room.l; y += 12) target.append(svg('line', { x1: 0, y1: y, x2: room.w, y2: y, class: 'rs-grid' }));
     groups.clear();
   }
-  const font = Math.max(room.w, room.l) / 34;
-  state.items.forEach((item, n) => {
+  state.items.forEach((item) => {
+    const info = typeInfo[preset(item.preset)!.type];
     const g = svg('g', { transform: `translate(${item.x} ${item.y})`, class: `rs-item${interactive && item.uid === selected ? ' sel' : ''}${interactive && item.locked ? ' locked' : ''}` }) as SVGGElement;
-    const rect = svg('rect', { width: item.w, height: item.d, rx: 2 });
-    if (!interactive) rect.setAttribute('style', `fill:${palette[1 + (n % 2)]};stroke:${palette[3]}`);
-    const label = svg('text', { x: item.w / 2, y: item.d / 2, 'font-size': Math.min(font, item.w / 5, item.d / 2) });
-    label.textContent = preset(item.preset)!.label.replace(' (3 seat)', '') + (interactive && item.locked ? ' 🔒' : '');
-    if (!interactive) label.setAttribute('style', 'fill:#14202b;paint-order:stroke;stroke:#ffffffcc;stroke-width:2px');
+    const rect = svg('rect', { width: item.w, height: item.d, rx: 3 });
+    rect.setAttribute('style', `fill:${info.fill}`);
+    const label = svg('text', { x: item.w / 2, y: item.d / 2, 'font-size': Math.min(big / 26, item.w / 8, item.d / 2.2) });
+    label.textContent = `${info.icon} ${preset(item.preset)!.label.replace(' (3 seat)', '')}${interactive && item.locked ? ' 🔒' : ''}`;
     g.append(rect, label);
     if (interactive) {
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
       g.setAttribute('data-uid', String(item.uid));
-      g.setAttribute('aria-label', `${nameOf(item)}, ${sizeText(item.w, item.d)}, ${length(item.x)} from the left wall, ${length(item.y)} from the top wall${item.locked ? ', locked' : ''}`);
+      g.setAttribute('aria-label', `${nameOf(item)}, ${sizeText(item.w, item.d)}, ${length(item.x)} from the left wall, ${length(item.y)} from the top wall${item.locked ? ', locked' : ''}. Use arrow keys to move.`);
       groups.set(item.uid, g);
     }
     target.append(g);
@@ -241,6 +291,7 @@ const itemAt = (node: EventTarget | null) => {
 let drag: { item: Item; dx: number; dy: number } | null = null;
 plan.addEventListener('pointerdown', (e) => {
   const item = itemAt(e.target);
+  const was = selected;
   selected = item?.uid ?? 0;
   say('');
   if (item && !item.locked) {
@@ -250,7 +301,7 @@ plan.addEventListener('pointerdown', (e) => {
     e.preventDefault();
   }
   groups.forEach((g, uid) => g.classList.toggle('sel', uid === selected));
-  renderPanel();
+  if (was !== selected) renderPanel();
 });
 plan.addEventListener('pointermove', (e) => {
   if (!drag) return;
@@ -267,8 +318,8 @@ plan.addEventListener('keydown', (e) => {
   const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   if (e.key in arrows) {
     e.preventDefault(); selected = item.uid;
-    const step = e.shiftKey ? 12 : 1;
-    nudge(item, arrows[e.key][0] * step, arrows[e.key][1] * step);
+    const s = e.shiftKey ? 12 : 1;
+    nudge(item, arrows[e.key][0] * s, arrows[e.key][1] * s);
   } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selected = item.uid; render(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); selected = item.uid; remove(item); }
   groups.get(selected)?.focus();
@@ -278,16 +329,13 @@ plan.addEventListener('keydown', (e) => {
 function renderPanel() {
   const panel = $('rs-panel');
   const item = state.items.find((i) => i.uid === selected);
-  if (!item) return panel.replaceChildren(el('p', { className: 'rs-note', textContent: state.items.length ? 'Select an item in the plan to move it, replace it or see matching products.' : 'Your room is empty. Add furniture with the buttons above.' }));
+  if (!item) return panel.replaceChildren(el('p', { className: 'rs-empty', textContent: state.items.length ? '👆 Tap a piece of furniture in your room to move it, change its size or see products that fit.' : 'Your room is empty. Use the buttons above to add furniture.' }));
   const locked = item.locked;
   const chosen = item.product ? byId.get(item.product) : undefined;
+  const info = typeInfo[preset(item.preset)!.type];
 
-  const select = el('select', { disabled: locked }, ...presets.map((p) => el('option', { value: p.id, textContent: p.label, selected: p.id === item.preset })));
-  select.onchange = () => {
-    const p = preset(select.value)!;
-    resize(item, p, { preset: p.id, product: undefined });
-    select.value = item.preset;
-  };
+  const select = el('select', { disabled: locked }, ...presets.map((p) => el('option', { value: p.id, textContent: `${p.label}  (${sizeText(p.w, p.d)})`, selected: p.id === item.preset })));
+  select.onchange = () => { const p = preset(select.value)!; resize(item, p, { preset: p.id, product: undefined }); };
 
   const owned = el('input', { type: 'checkbox', checked: item.owned });
   owned.onchange = () => { item.owned = owned.checked; render(); };
@@ -299,45 +347,43 @@ function renderPanel() {
   const cards = matching.map((p) => {
     const f = p.furniture!;
     const on = p.id === item.product;
-    return el('article', { className: 'rs-card' },
-      p.img && el('img', { src: p.img, alt: p.title, loading: 'lazy', width: 240, height: 360 }),
+    return el('article', { className: `rs-card${on ? ' on' : ''}` },
+      p.img && el('img', { src: p.img, alt: p.title, loading: 'lazy', width: 240, height: 240 }),
       el('a', { href: p.page, textContent: p.title }),
-      el('span', { textContent: `${sizeText(f.width, f.depth)}${f.height ? `, ${length(f.height)} high` : ''}` }),
-      button(on ? 'Selected ✓' : 'Use in plan', () => resize(item, { w: f.width, d: f.depth, h: f.height }, { product: p.id, owned: false }), { disabled: locked || on }),
-      buy(p));
+      el('small', { textContent: `${sizeText(f.width, f.depth)}${f.height ? ` · ${length(f.height)} high` : ''}` }),
+      button(on ? '✓ In your room' : 'Try in my room', () => resize(item, { w: f.width, d: f.depth, h: f.height }, { product: p.id, owned: false }), { disabled: locked || on }),
+      buy(p, 'View on Amazon'));
   });
 
-  const move = (label: string, name: string, dx: number, dy: number) => button(label, () => nudge(item, dx, dy), { ariaLabel: name, disabled: locked });
-  panel.replaceChildren();
-  // el() drops the empty (false) entries, which replaceChildren would print as text.
-  const content = el('div', {},
-    el('h3', { textContent: nameOf(item) }),
-    el('p', { className: 'rs-note', textContent: `${sizeText(item.w, item.d)} on the floor${item.product ? ' (product size)' : ' (standard placeholder size)'}` }),
-    el('div', { className: 'rs-nudge' }, move('←', 'Move left', -3, 0), move('↑', 'Move up', 0, -3), move('↓', 'Move down', 0, 3), move('→', 'Move right', 3, 0)),
-    el('div', { className: 'rs-actions' },
-      button(locked ? 'Unlock' : 'Lock', () => { item.locked = !item.locked; render(); }),
-      button('Turn 90°', () => turn(item), { disabled: locked }),
-      button('Delete', () => remove(item), { disabled: locked })),
-    el('label', {}, 'Replace with ', select),
+  const pad = (label: string, name: string, dx: number, dy: number) => button(label, () => nudge(item, dx, dy), { ariaLabel: name, disabled: locked });
+  panel.replaceChildren(el('div', {},
+    el('h3', { textContent: `${info.icon} ${nameOf(item)}` }),
+    el('p', { className: 'meta', textContent: `${sizeText(item.w, item.d)}${item.product ? ' · real product size' : ' · standard size'}` }),
+    el('div', { className: 'rs-tools' },
+      button(locked ? '🔓 Unlock' : '🔒 Lock', () => { item.locked = !item.locked; render(); }),
+      button('↻ Turn', () => turn(item), { disabled: locked }),
+      button('🗑 Remove', () => remove(item), { disabled: locked })),
+    el('div', { className: 'rs-pad' }, pad('←', 'Nudge left', -3, 0), pad('↑', 'Nudge up', 0, -3), pad('↓', 'Nudge down', 0, 3), pad('→', 'Nudge right', 3, 0)),
+    el('label', { className: 'rs-field' }, 'Change size or type', select),
     el('label', { className: 'rs-check' }, owned, 'I already own this'),
-    ...(item.owned ? [] : [
-      el('p', {}, el('b', { textContent: `Planning budget: ${money(estimate(item))}` }), el('br'), el('small', { textContent: "Evora's rough estimate for this kind of item, not an Amazon price." })),
-      chosen && !cards.length ? buy(chosen) : false,
+    ...(item.owned ? [el('p', { className: 'rs-empty', textContent: "We've left this out of your budget." })] : [
+      el('div', { className: 'rs-cost' }, el('b', { textContent: `Roughly ${money(estimate(item))}` }), el('small', { textContent: 'Our estimate for this kind of item. Not an Amazon price.' })),
+      el('h4', { className: 'rs-sec', textContent: cards.length ? `Fits your space (${cards.length})` : 'Products' }),
+      chosen && !cards.length ? buy(chosen, 'View on Amazon') : false,
       cards.length
         ? el('div', { className: 'rs-cards' }, ...cards)
-        : el('p', { className: 'rs-note', textContent: listed.length ? `None of our listed ${type}s fit this space. Try moving other items.` : `We haven't listed any ${type}s yet. Keep this placeholder to plan the space and budget.` }),
+        : el('p', { className: 'rs-empty', textContent: listed.length ? `None of our ${info.label.toLowerCase()}s fit in this spot. Try moving things around.` : `We're still adding ${info.label.toLowerCase()}s. For now, use this standard size to plan your space and budget.` }),
     ]),
-  );
-  panel.append(...content.childNodes);
+  ));
 }
 
 // ---------- Budget, decor, list ----------
 const shopping = () => [
   ...state.items.filter((i) => !i.owned).map((i) => {
     const p = i.product ? byId.get(i.product) : undefined;
-    return { name: p?.title ?? `${nameOf(i)} (not chosen yet)`, note: sizeText(i.w, i.d), est: estimate(i), product: p };
+    return { name: p?.title ?? nameOf(i), note: p ? sizeText(i.w, i.d) : `${sizeText(i.w, i.d)} · product not chosen yet`, est: estimate(i), product: p, icon: typeInfo[preset(i.preset)!.type].icon };
   }),
-  ...state.decor.map((id) => byId.get(id)!).map((p) => ({ name: p.title, note: decorInfo[p.decor!].label, est: decorInfo[p.decor!].est, product: p })),
+  ...state.decor.map((id) => byId.get(id)!).map((p) => ({ name: p.title, note: decorInfo[p.decor!].label, est: decorInfo[p.decor!].est, product: p, icon: '✨' })),
 ];
 const total = () => sum(shopping().map((s) => s.est));
 
@@ -345,76 +391,85 @@ function renderBudget() {
   const t = total(), b = state.budget, status = budgetState(t, b);
   const bar = $('rs-bar');
   bar.dataset.state = status;
+  const of = `of your $${b.toLocaleString('en-US')} budget`;
   const text = {
-    none: `Estimated total: ${money(t)}. Add a budget in step 2 to track it.`,
-    within: `Estimated ${money(t)} of $${b.toLocaleString('en-US')}. Within budget.`,
-    maybe: `Estimated ${money(t)} of $${b.toLocaleString('en-US')}. Could go over, so compare prices.`,
-    over: `Estimated ${money(t)} of $${b.toLocaleString('en-US')}. Over budget even at the low end.`,
+    none: `Rough total: <b>${money(t)}</b>`,
+    within: `Rough total: <b>${money(t)}</b> ✓ within your budget`,
+    maybe: `Rough total: <b>${money(t)}</b>, could go over your $${b.toLocaleString('en-US')} budget`,
+    over: `Rough total: <b>${money(t)}</b>, over ${of}`,
   }[status];
-  bar.replaceChildren(el('span', { textContent: text }), b > 0 && el('meter', { min: 0, max: b, value: Math.min(b, (t[0] + t[1]) / 2), ariaLabel: 'Budget used, middle of the estimate' }) || '');
+  const span = el('span');
+  span.innerHTML = text;
+  bar.replaceChildren(span, b > 0 ? el('meter', { min: 0, max: b, value: Math.min(b, (t[0] + t[1]) / 2), ariaLabel: 'Budget used, based on the middle of the estimate' }) : '');
 }
 
+let decorTab: DecorType | '' = '';
 function renderStyle() {
   $('rs-styles').replaceChildren(...data.styles.map((s) => {
-    const b = button(s.title, () => { state.style = s.slug; render(); }, { ariaPressed: String(s.slug === state.style) });
-    b.prepend(...s.palette.slice(1, 4).map((c) => el('i', { style: `background:${c}` })));
+    const on = s.slug === state.style;
+    const b = button('', () => { state.style = s.slug; render(); }, { role: 'radio', ariaChecked: String(on) });
+    b.append(el('span', { className: 'rs-swatch' }, ...s.palette.map((c) => el('i', { style: `background:${c}` }))), el('span', { textContent: s.title }));
     return b;
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(state.colors.includes(b.dataset.color!))));
 
   const situation = situations.find((s) => s.id === state.situation)!;
-  const spent = total()[0];
-  const left = state.budget ? state.budget - spent : Infinity;
+  const left = state.budget ? state.budget - total()[0] : Infinity;
   const score = (p: Product) => (p.styles.includes(state.style) ? 2 : 0) + (p.colors.some((c) => state.colors.includes(c)) ? 2 : 0);
-  const missing: string[] = [];
-  const blocks: HTMLElement[] = [];
-  for (const type of situation.decor) {
-    const info = decorInfo[type];
-    const found = data.catalog
-      .filter((p) => p.decor === type && (!p.seasonal || state.style === 'festive' || state.decor.includes(p.id)))
-      .sort((a, b) => score(b) - score(a))
-      .slice(0, 4);
-    if (!found.length) { missing.push(info.label.toLowerCase()); continue; }
-    blocks.push(el('div', { className: 'rs-decor-group' },
-      el('h3', { textContent: info.label }),
-      el('p', { className: 'rs-note', textContent: `Planning budget ${money(info.est)}, not an Amazon price.${info.est[0] > left ? ' This may not fit your remaining budget.' : ''}` }),
-      el('div', { className: 'rs-cards' }, ...found.map((p) => {
+  const options = situation.decor.map((type) => ({
+    type,
+    found: data.catalog.filter((p) => p.decor === type && (!p.seasonal || state.style === 'festive' || state.decor.includes(p.id))).sort((a, b) => score(b) - score(a)).slice(0, 6),
+  }));
+  if (!options.some((o) => o.type === decorTab)) decorTab = (options.find((o) => o.found.length) ?? options[0]).type;
+
+  $('rs-tabs').replaceChildren(...options.map((o) => {
+    const n = o.found.filter((p) => state.decor.includes(p.id)).length;
+    const b = el('button', { type: 'button', role: 'tab', textContent: decorInfo[o.type].label, onclick: () => { decorTab = o.type; renderStyle(); } });
+    if (n) b.append(el('span', { textContent: ` · ${n}` }));
+    b.setAttribute('aria-selected', String(o.type === decorTab));
+    return b;
+  }));
+
+  const cur = options.find((o) => o.type === decorTab)!;
+  const info = decorInfo[cur.type];
+  $('rs-decor').replaceChildren(
+    el('p', { className: 'rs-sub', textContent: `Roughly ${money(info.est)} each.${info.est[0] > left ? " That may be over what's left of your budget." : ''}` }),
+    cur.found.length
+      ? el('div', { className: 'rs-cards' }, ...cur.found.map((p) => {
         const on = state.decor.includes(p.id);
-        const why = [p.styles.includes(state.style) && 'matches your style', p.colors.some((c) => state.colors.includes(c)) && 'matches your colors'].filter(Boolean).join(', ');
-        return el('article', { className: 'rs-card' },
-          p.img && el('img', { src: p.img, alt: p.title, loading: 'lazy', width: 240, height: 360 }),
+        const why = [p.styles.includes(state.style) && 'Matches your style', p.colors.some((c) => state.colors.includes(c)) && 'Matches your colours'].filter(Boolean).join(' · ');
+        return el('article', { className: `rs-card${on ? ' on' : ''}` },
+          p.img && el('img', { src: p.img, alt: p.title, loading: 'lazy', width: 240, height: 240 }),
           el('a', { href: p.page, textContent: p.title }),
-          why && el('small', { textContent: why }),
-          button(on ? 'Added ✓' : 'Add to list', () => { state.decor = on ? state.decor.filter((x) => x !== p.id) : [...state.decor, p.id]; render(); }, { ariaPressed: String(on) }),
-          buy(p));
-      }))));
-  }
-  if (missing.length) blocks.push(el('p', { className: 'rs-note', textContent: `Nothing listed yet for: ${missing.join(', ')}.` }));
-  $('rs-decor').replaceChildren(...blocks);
+          why && el('small', { className: 'why', textContent: why }),
+          button(on ? '✓ Added' : 'Add to my list', () => { state.decor = on ? state.decor.filter((x) => x !== p.id) : [...state.decor, p.id]; render(); }, { ariaPressed: String(on) }),
+          buy(p, 'View on Amazon'));
+      }))
+      : el('p', { className: 'rs-empty', textContent: `We're still adding ${info.label.toLowerCase()}. Check back soon.` }));
 }
 
 function renderList() {
   draw($('rs-final') as unknown as SVGSVGElement, false);
-  $('rs-thumbs').replaceChildren(...shopping().filter((s) => s.product?.img).map((s) => el('img', { src: s.product!.img, alt: s.name, loading: 'lazy' })));
   const rows = shopping();
   $('rs-list').replaceChildren(...rows.map((s) => el('li', {},
-    el('span', {},
-      s.product ? el('a', { href: s.product.page, textContent: s.name }) : s.name,
-      el('small', { textContent: `${s.note} · planning ${money(s.est)}` })),
-    s.product ? buy(s.product) : null)));
-  $('rs-total').textContent = rows.length ? `Estimated total: ${money(total())}` : 'Your shopping list is empty.';
+    s.product?.img ? el('img', { src: s.product.img, alt: '', loading: 'lazy' }) : el('span', { className: 'rs-ph', textContent: s.icon }),
+    el('span', {}, el('b', {}, s.product ? el('a', { href: s.product.page, textContent: s.name }) : s.name), el('small', { textContent: `${s.note} · roughly ${money(s.est)}` })),
+    s.product ? buy(s.product, 'View on Amazon') : null)));
+  $('rs-total').textContent = rows.length ? `Rough total: ${money(total())}` : 'Your list is empty. Add furniture or decor first.';
 }
 
 function render() {
   save();
-  $('rs-tip').textContent = situations.find((s) => s.id === state.situation)!.tip;
-  $('rs-work').hidden = !state.room;
+  const sit = situations.find((s) => s.id === state.situation)!;
+  $('rs-tip').textContent = `💡 ${sit.tip}`;
+  renderSteps();
+  $('rs-nav').hidden = false;
   if (!state.room) return;
-  draw(plan, true);
-  renderPanel();
+  if (step === 2) { draw(plan, true); renderPanel(); }
+  if (step === 3) renderStyle();
+  if (step === 4) renderList();
   renderBudget();
-  renderStyle();
-  renderList();
+  $('rs-bar').hidden = step === 1;
 }
 
 document.querySelectorAll<HTMLInputElement>('input[name="situation"]').forEach((r) => {
@@ -427,11 +482,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-color]').forEach((b) => b.ad
   render();
 }));
 $('rs-copy').addEventListener('click', async (e) => {
-  const text = shopping().map((s) => `- ${s.name} (planning ${money(s.est)})${s.product ? `\n  ${s.product.amazon}` : ''}`).join('\n');
+  const text = shopping().map((s) => `- ${s.name} (roughly ${money(s.est)})${s.product ? `\n  ${s.product.amazon}` : ''}`).join('\n');
   const b = e.target as HTMLButtonElement;
-  try { await navigator.clipboard.writeText(`My Evora room list\n${text}\n\nEstimates are not Amazon prices. ${'As an Amazon Associate I earn from qualifying purchases.'}`); b.textContent = 'Copied ✓'; }
+  try { await navigator.clipboard.writeText(`My Evora room list\n${text}\n\nCosts are rough estimates, not Amazon prices. As an Amazon Associate I earn from qualifying purchases.`); b.textContent = 'Copied ✓'; }
   catch { b.textContent = 'Copy not available'; }
-  setTimeout(() => { b.textContent = 'Copy list'; }, 2000);
+  setTimeout(() => { b.textContent = 'Copy my list'; }, 2000);
 });
 $('rs-print').addEventListener('click', () => print());
 $('rs-reset').addEventListener('click', () => {
@@ -441,4 +496,5 @@ $('rs-reset').addEventListener('click', () => {
 });
 
 fillForm();
+if (state.room) { step = 2; maxStep = 4; }
 render();
