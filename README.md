@@ -43,7 +43,7 @@ Notes:
 
 A 2D room planner. To make a product show up in it, add these optional lines to its front matter.
 
-Furniture (sizes of the assembled product, in **inches**; `depth` is front to back, so a bed's length):
+Put furniture products in the `furniture` category (`category: "furniture"`), and add the size lines below so Room Studio can fit-check them. Furniture (sizes of the assembled product, in **inches**; `depth` is front to back, so a bed's length):
 
 ```yaml
 furniture:

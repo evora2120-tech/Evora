@@ -37,7 +37,7 @@ const description = 'Draw your room to scale, place furniture, match decor to yo
 const ld = [pageLd('WebPage', { name: title, description, path: '/room-studio/' })];
 ---
 <Base title={title} description={description} path="/room-studio/" jsonld={ld}>
-  <div class="rs" id="rs">
+  <div class="rs" id="rs" data-furniture={href('/category/furniture/')}>
     <header class="rs-hero">
       <h1>Room Studio</h1>
       <p>Plan your room in a few minutes. Tell us about your space, drag furniture into place, and get a shopping list.</p>

@@ -19,6 +19,7 @@ const data = JSON.parse(document.getElementById('rs-data')!.textContent!) as {
 const byId = new Map(data.catalog.map((p) => [p.id, p]));
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const SVG = 'http://www.w3.org/2000/svg';
+const FURNITURE_PAGE = document.getElementById('rs')!.dataset.furniture || '#';
 const KEY = 'evora-room-studio-v1';
 
 const fresh = (): State => ({ situation: 'new', unit: 'ft', room: null, budget: 0, style: data.styles[0].slug, colors: [], items: [], decor: [], next: 1 });
@@ -372,7 +373,7 @@ function renderPanel() {
       chosen && !cards.length ? buy(chosen, 'View on Amazon') : false,
       cards.length
         ? el('div', { className: 'rs-cards' }, ...cards)
-        : el('p', { className: 'rs-empty', textContent: listed.length ? `None of our ${info.label.toLowerCase()}s fit in this spot. Try moving things around.` : `We're still adding ${info.label.toLowerCase()}s. For now, use this standard size to plan your space and budget.` }),
+        : el('p', { className: 'rs-empty' }, listed.length ? `None of our ${info.label.toLowerCase()}s fit in this spot. Try moving things around.` : `We're still adding ${info.label.toLowerCase()}s. For now, use this standard size to plan your space and budget. `, el('a', { href: FURNITURE_PAGE, textContent: 'Browse our furniture picks' })),
     ]),
   ));
 }
