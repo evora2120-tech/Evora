@@ -74,6 +74,7 @@ const allLd = [...siteLd, ...jsonld];
         <a class="brand" href={href('/')}><img class="logo" src={href('/logo.svg')} alt="Evora logo" width="40" height="40" />{site.name}</a>
         <nav aria-label="Main">
           <a href={href('/guides/')}>Guides</a>
+          <a href={href('/room-studio/')}>Room Studio</a>
           <a href={href('/style-quiz/')}>Style quiz</a>
           {categories.map((c) => <a href={href(`/category/${c.slug}/`)}>{c.title}</a>)}
           <a href={href('/about/')}>About</a>

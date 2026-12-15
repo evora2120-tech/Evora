@@ -18,6 +18,21 @@ const products = defineCollection({
     bestFor: z.string().optional(),
     // Optional style tags for the style quiz: farmhouse, boho, minimal, classic, festive.
     styles: z.array(z.string()).default([]),
+    // Room Studio (see README). Sizes are the assembled product's, in inches.
+    // A bad value is ignored, so it can't stop the site from building.
+    furniture: z
+      .object({
+        type: z.enum(['sofa', 'bed', 'table', 'chair', 'wardrobe', 'desk']),
+        width: z.coerce.number().positive(),
+        depth: z.coerce.number().positive(),
+        height: z.coerce.number().positive().optional(),
+      })
+      .optional()
+      .catch(undefined),
+    decorType: z
+      .enum(['rug', 'cushion', 'lamp', 'curtains', 'plant', 'wall-art', 'throw', 'bedding', 'table-decor', 'none'])
+      .optional()
+      .catch(undefined),
     pros: z.array(z.string()).default([]),
     cons: z.array(z.string()).default([]),
     date: z.coerce.date().default(new Date(0)),

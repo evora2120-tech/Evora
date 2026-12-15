@@ -19,7 +19,7 @@ export const categories = [
 ];
 
 // Pages written as markdown in src/pages (listed in the sitemap).
-export const staticPages = ['/style-quiz/', '/about/', '/how-we-pick/', '/disclosure/', '/privacy/'];
+export const staticPages = ['/room-studio/', '/style-quiz/', '/about/', '/how-we-pick/', '/disclosure/', '/privacy/'];
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const href = (p: string) => `${base}${p.startsWith('/') ? p : `/${p}`}`;
