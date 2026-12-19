@@ -20,7 +20,13 @@ const year = new Date().getFullYear();
 const ogImage = image ?? abs('/og-default.png');
 const siteLd = path === '/'
   ? [
-      { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: abs('/') },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: site.name,
+        alternateName: ['Evora Picks', 'EvoraPicks'],
+        url: abs('/'),
+      },
       {
         '@context': 'https://schema.org',
         '@type': 'Organization',
