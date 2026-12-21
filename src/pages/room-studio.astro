@@ -42,6 +42,10 @@ const ld = [pageLd('WebPage', { name: title, description, path: '/room-studio/' 
       <h1>Room Studio</h1>
       <p>Plan your room in a few minutes. Tell us about your space, drag furniture into place, and get a shopping list.</p>
     </header>
+    <aside class="rs-dev" role="note" aria-label="Development notice">
+      <strong>Room Studio is still in development.</strong>
+      We're improving it and adding more furniture and decor all the time, so you may notice rough edges or a smaller selection for now. Thanks for your patience.
+    </aside>
     <noscript><p class="empty">Room Studio needs JavaScript. You can still <a href={href('/guides/')}>browse our guides</a>.</p></noscript>
 
     <ol class="rs-steps" id="rs-steps" aria-label="Steps"></ol>
@@ -206,6 +210,8 @@ const ld = [pageLd('WebPage', { name: title, description, path: '/room-studio/' 
   .rs-floor { fill: var(--paper); stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
   .rs-grid { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.7; }
   .rs-dim { fill: var(--muted); font-family: var(--text); text-anchor: middle; dominant-baseline: middle; }
+  .rs-dev { max-width: 60ch; margin: 1rem 0 0; padding: 0.8rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--cta); border-radius: 8px; background: var(--tile); font-size: 0.95rem; }
+  .rs-dev strong { display: block; }
   #rs-plan .rs-item { cursor: grab; touch-action: none; }
   #rs-plan .rs-item:active { cursor: grabbing; }
   .rs-item rect { stroke: #14202bb0; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
@@ -284,7 +290,7 @@ const ld = [pageLd('WebPage', { name: title, description, path: '/room-studio/' 
   .rs-navbtns #rs-back { min-width: 6rem; }
 
   @media print {
-    .top, .foot, .rs-nav, .rs-steps, .rs-hero, .rs-actions, .rs-step:not([data-step='4']) { display: none !important; }
+    .top, .foot, .rs-nav, .rs-steps, .rs-hero, .rs-dev, .rs-actions, .rs-step:not([data-step='4']) { display: none !important; }
     .rs-step[data-step='4'] { display: block !important; }
     .rs-list a.btn::after { content: ' ' attr(href); font-size: 0.7rem; word-break: break-all; }
     .rs-list .btn { background: none; color: #000; padding: 0 !important; }
