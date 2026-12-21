@@ -41,8 +41,17 @@ const ld = [
   </p>
   <div class="product">
     <div class="media">
-      {d.image && <img src={sized(d.image, 800)} srcset={srcset(d.image, [400, 600, 800, 1000])} sizes="(min-width: 48rem) 22rem, 92vw" alt={d.imageAlt || d.title} width="800" height="1200" fetchpriority="high" decoding="async" />}
-      {d.image && <p class="img-note">Illustrative image. See the Amazon listing for exact product details.</p>}
+      <div class={`media-main${d.model ? " wide" : ""}`} id="media-main">
+        {d.image && <img id="media-img" src={sized(d.image, 800)} srcset={srcset(d.image, [400, 600, 800, 1000])} sizes="(min-width: 48rem) 22rem, 92vw" alt={d.imageAlt || d.title} width="800" height="600" fetchpriority="high" decoding="async" />}
+        {d.model && <model-viewer id="viewer3d" hidden alt={`3D model of ${d.title} at real size`} camera-controls auto-rotate shadow-intensity="1" interaction-prompt="none"></model-viewer>}
+      </div>
+      {d.model && (
+        <p class="media-actions">
+          <button type="button" class="btn" id="toggle3d" data-model={href(d.model)} aria-pressed="false">View in 3D</button>
+        </p>
+      )}
+      {d.image && <p class="img-note">Shown at real size. This is a size guide, not a photo of the product. See the Amazon listing for the real look.</p>}
+      {d.sizeDiagram && <img class="size-diagram" src={d.sizeDiagram} alt="Top-down footprint of the product, to scale" width="800" height="600" loading="lazy" decoding="async" />}
     </div>
     <div class="facts">
       <h1>{d.title}</h1>
@@ -79,3 +88,26 @@ const ld = [
     </section>
   )}
 </Base>
+
+{d.model && (
+  <script>
+    const btn = document.getElementById('toggle3d') as HTMLButtonElement | null;
+    const viewer = document.getElementById('viewer3d') as HTMLElement | null;
+    const img = document.getElementById('media-img') as HTMLElement | null;
+    let loaded = false;
+    btn?.addEventListener('click', async () => {
+      if (!btn || !viewer) return;
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      if (on && !loaded) {
+        btn.textContent = 'Loading 3D...';
+        await import('@google/model-viewer');
+        viewer.setAttribute('src', btn.dataset.model || '');
+        loaded = true;
+      }
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? 'Back to picture' : 'View in 3D';
+      viewer.hidden = !on;
+      if (img) img.hidden = on;
+    });
+  </script>
+)}

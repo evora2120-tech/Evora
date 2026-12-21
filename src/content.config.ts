@@ -14,6 +14,11 @@ const products = defineCollection({
     category: z.string().default('more-picks'),
     image: z.string().optional(),
     imageAlt: z.string().default(''),
+    // Made by the furniture workflow: a size diagram (SVG), a 3D model (GLB) at real size, the ASIN and the page keyword.
+    sizeDiagram: z.string().optional(),
+    model: z.string().optional(),
+    amazonAsin: z.string().optional(),
+    keyword: z.string().optional(),
     summary: z.string().default(''),
     bestFor: z.string().optional(),
     // Optional style tags for the style quiz: farmhouse, boho, minimal, classic, festive.
