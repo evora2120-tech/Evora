@@ -93,8 +93,13 @@ section > h2 { margin-bottom: 1.25rem; }
 
 /* Product page */
 .product { display: grid; gap: 2rem; }
-.product .media { border-radius: 8px; overflow: hidden; background: var(--tile); aspect-ratio: 2 / 3; }
-.product .media img { width: 100%; height: 100%; object-fit: cover; }
+.product .media { border-radius: 8px; }
+.product .media-main { border-radius: 8px; overflow: hidden; background: var(--tile); aspect-ratio: 2 / 3; }
+.product .media-main img { width: 100%; height: 100%; object-fit: contain; }
+.product .media-main model-viewer { width: 100%; height: 100%; background: var(--tile); }
+.product .media-main [hidden] { display: none; }
+.product .media-actions { margin: 0.8rem 0 0; }
+.product .size-diagram { display: block; width: 100%; height: auto; margin-top: 1rem; border-radius: 8px; background: var(--tile); }
 .product .facts > * + * { margin-top: 1.1rem; }
 .product .lede { font-size: 1.15rem; max-width: 56ch; }
 .best-for { color: var(--muted); }
@@ -149,3 +154,5 @@ section > h2 { margin-bottom: 1.25rem; }
   .prose table { font-size: 0.85rem; }
   .prose th, .prose td { padding: 0.55rem 0.5rem; }
 }
+.product .media-main.wide { aspect-ratio: 4 / 3; }
+.card img[src$=".svg"], .pick img[src$=".svg"] { object-fit: contain; }
