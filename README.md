@@ -43,7 +43,7 @@ Notes:
 
 A 2D room planner. To make a product show up in it, add these optional lines to its front matter.
 
-Furniture (sizes of the assembled product, in **inches**; `depth` is front to back, so a bed's length):
+Put furniture products in the `furniture` category (`category: "furniture"`), and add the size lines below so Room Studio can fit-check them. Furniture (sizes of the assembled product, in **inches**; `depth` is front to back, so a bed's length):
 
 ```yaml
 furniture:
@@ -58,7 +58,7 @@ Only furniture with `width` and `depth` is recommended, so a product never gets 
 Decorations are recognised from the title. To correct a wrong guess, add
 `decorType: "rug"` (rug, cushion, lamp, curtains, plant, wall-art, throw, bedding, table-decor, or none to hide it).
 
-Budget figures are Evora's own planning estimates by item type (`src/lib/room.ts`), not Amazon prices.
+Budget figures are Evora's own rough estimates by item type (`src/lib/room.ts`), not Amazon prices.
 Amazon prices may only be shown through Amazon's own links or API, so don't type prices in by hand.
 
 ## Add a guide

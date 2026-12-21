@@ -11,6 +11,7 @@ export const site = {
 
 // Starting categories. A product with any other category still gets a page.
 export const categories = [
+  { slug: 'furniture', title: 'Furniture', intro: 'Sofas, beds, tables, chairs, wardrobes and desks, with sizes so you can check they fit your room.' },
   { slug: 'home-decor', title: 'Home decor', intro: '' },
   { slug: 'kitchen', title: 'Kitchen', intro: '' },
   { slug: 'gifts', title: 'Gifts', intro: '' },

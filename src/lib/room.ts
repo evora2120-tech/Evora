@@ -24,6 +24,14 @@ export const presets: Preset[] = [
   { id: 'wardrobe', type: 'wardrobe', label: 'Wardrobe', w: 40, d: 22, h: 72, est: [150, 700] },
   { id: 'desk', type: 'desk', label: 'Desk', w: 48, d: 24, h: 30, est: [60, 350] },
 ];
+export const typeInfo: Record<FurnitureType, { label: string; icon: string; first: string; fill: string }> = {
+  sofa: { label: 'Sofa', icon: '🛋️', first: 'sofa', fill: '#cfdcf0' },
+  bed: { label: 'Bed', icon: '🛏️', first: 'bed-queen', fill: '#e6d4ee' },
+  table: { label: 'Table', icon: '🪑', first: 'table-coffee', fill: '#efe0c6' },
+  chair: { label: 'Chair', icon: '💺', first: 'chair', fill: '#d4ead2' },
+  wardrobe: { label: 'Wardrobe', icon: '🚪', first: 'wardrobe', fill: '#f0d5d5' },
+  desk: { label: 'Desk', icon: '🖥️', first: 'desk', fill: '#d2e6ec' },
+};
 export const preset = (id: string) => presets.find((p) => p.id === id);
 
 export const decorInfo: Record<DecorType, { label: string; est: Range }> = {
@@ -38,13 +46,13 @@ export const decorInfo: Record<DecorType, { label: string; est: Range }> = {
   'table-decor': { label: 'Table and shelf decor', est: [10, 40] },
 };
 
-export interface Situation { id: string; label: string; hint: string; tip: string; starter: string[]; decor: DecorType[] }
+export interface Situation { id: string; icon: string; label: string; hint: string; tip: string; starter: string[]; decor: DecorType[] }
 
 export const situations: Situation[] = [
-  { id: 'new', label: 'Moving into a new apartment', hint: 'Start with the big pieces', tip: 'Place the largest pieces first, and leave about 30 in of walkway. Check that large items fit through your door and stairwell.', starter: ['sofa', 'table-coffee', 'bed-queen'], decor: ['rug', 'curtains', 'lamp', 'cushion', 'wall-art', 'plant', 'bedding', 'throw', 'table-decor'] },
-  { id: 'rental', label: 'Furnishing a rental', hint: 'Easy to move, gentle on walls', tip: 'Pick freestanding pieces and check your lease before drilling. Tension rods and removable hooks avoid wall holes.', starter: ['bed-full', 'wardrobe', 'table-side'], decor: ['rug', 'lamp', 'curtains', 'cushion', 'plant', 'bedding', 'throw', 'table-decor', 'wall-art'] },
-  { id: 'refresh', label: 'Refreshing a room', hint: 'Keep what you own, add decor', tip: 'Add your current furniture and mark it "I already own this" so it stays out of your budget.', starter: [], decor: ['cushion', 'throw', 'lamp', 'rug', 'wall-art', 'curtains', 'plant', 'table-decor', 'bedding'] },
-  { id: 'office', label: 'Creating a home office', hint: 'Desk, chair and good light', tip: 'Put the desk side-on to a window to cut glare, and leave about 30 in behind the chair.', starter: ['desk', 'chair-office'], decor: ['lamp', 'rug', 'plant', 'wall-art', 'curtains', 'table-decor'] },
+  { id: 'new', icon: '📦', label: 'Moving into a new apartment', hint: 'Start with the big pieces', tip: 'Place the largest pieces first, and leave about 30 in of walkway. Check that large items fit through your door and stairwell.', starter: ['sofa', 'table-coffee', 'bed-queen'], decor: ['rug', 'curtains', 'lamp', 'cushion', 'wall-art', 'plant', 'bedding', 'throw', 'table-decor'] },
+  { id: 'rental', icon: '🔑', label: 'Furnishing a rental', hint: 'Easy to move, gentle on walls', tip: 'Pick freestanding pieces and check your lease before drilling. Tension rods and removable hooks avoid wall holes.', starter: ['bed-full', 'wardrobe', 'table-side'], decor: ['rug', 'lamp', 'curtains', 'cushion', 'plant', 'bedding', 'throw', 'table-decor', 'wall-art'] },
+  { id: 'refresh', icon: '🎨', label: 'Refreshing a room', hint: 'Keep what you own, add decor', tip: 'Add your current furniture and mark it "I already own this" so it stays out of your budget.', starter: [], decor: ['cushion', 'throw', 'lamp', 'rug', 'wall-art', 'curtains', 'plant', 'table-decor', 'bedding'] },
+  { id: 'office', icon: '💻', label: 'Creating a home office', hint: 'Desk, chair and good light', tip: 'Put the desk side-on to a window to cut glare, and leave about 30 in behind the chair.', starter: ['desk', 'chair-office'], decor: ['lamp', 'rug', 'plant', 'wall-art', 'curtains', 'table-decor'] },
 ];
 
 export interface Box { x: number; y: number; w: number; d: number }

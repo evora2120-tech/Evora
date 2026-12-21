@@ -5,7 +5,7 @@ import { site, href } from '../config';
 import { byDate, pageLd } from '../lib/catalog';
 import { sized } from '../lib/img';
 import { quizStyles } from '../lib/quiz';
-import { presets, situations, colorNames, colorHex, decorTypeOf } from '../lib/room';
+import { situations, colorNames, colorHex, decorTypeOf } from '../lib/room';
 
 const all = (await getCollection('products')).sort(byDate);
 
@@ -37,87 +37,101 @@ const description = 'Draw your room to scale, place furniture, match decor to yo
 const ld = [pageLd('WebPage', { name: title, description, path: '/room-studio/' })];
 ---
 <Base title={title} description={description} path="/room-studio/" jsonld={ld}>
-  <div class="rs" id="rs">
-    <h1>Room Studio</h1>
-    <p class="rs-lede">Draw your room to scale, arrange furniture, add decor and leave with a shopping list. No sign-up.</p>
+  <div class="rs" id="rs" data-furniture={href('/category/furniture/')}>
+    <header class="rs-hero">
+      <h1>Room Studio</h1>
+      <p>Plan your room in a few minutes. Tell us about your space, drag furniture into place, and get a shopping list.</p>
+    </header>
     <aside class="rs-dev" role="note" aria-label="Development notice">
       <strong>Room Studio is still in development.</strong>
       We're improving it and adding more furniture and decor all the time, so you may notice rough edges or a smaller selection for now. Thanks for your patience.
     </aside>
     <noscript><p class="empty">Room Studio needs JavaScript. You can still <a href={href('/guides/')}>browse our guides</a>.</p></noscript>
 
-    <section aria-labelledby="h-sit">
-      <h2 id="h-sit">1. What are you doing?</h2>
+    <ol class="rs-steps" id="rs-steps" aria-label="Steps"></ol>
+
+    <!-- STEP 1 -->
+    <section class="rs-step" data-step="1" aria-labelledby="h1">
+      <h2 id="h1">What are you planning?</h2>
       <div class="rs-choices">
         {situations.map((s) => (
-          <label class="rs-choice"><input type="radio" name="situation" value={s.id} /><span><b>{s.label}</b><small>{s.hint}</small></span></label>
+          <label class="rs-choice"><input type="radio" name="situation" value={s.id} /><span class="rs-emoji" aria-hidden="true">{s.icon}</span><span><b>{s.label}</b><small>{s.hint}</small></span></label>
         ))}
       </div>
-      <p class="rs-note" id="rs-tip"></p>
-    </section>
+      <p class="rs-tip" id="rs-tip"></p>
 
-    <section aria-labelledby="h-room">
-      <h2 id="h-room">2. Your room</h2>
+      <h2>How big is the room?</h2>
       <form id="rs-form" novalidate>
-        <div class="rs-fields">
-          <label>Units<select id="rs-unit"><option value="ft">Feet and inches</option><option value="cm">Centimetres</option></select></label>
-          <fieldset><legend>Width (side to side)</legend><input id="rs-w" type="number" inputmode="decimal" min="0" step="any" aria-label="Width" /><span class="u-main">ft</span><input id="rs-wi" class="u-in" type="number" inputmode="decimal" min="0" step="any" aria-label="Width, extra inches" /><span class="u-in">in</span></fieldset>
-          <fieldset><legend>Length (top to bottom)</legend><input id="rs-l" type="number" inputmode="decimal" min="0" step="any" aria-label="Length" /><span class="u-main">ft</span><input id="rs-li" class="u-in" type="number" inputmode="decimal" min="0" step="any" aria-label="Length, extra inches" /><span class="u-in">in</span></fieldset>
-          <fieldset><legend>Ceiling height (optional)</legend><input id="rs-h" type="number" inputmode="decimal" min="0" step="any" aria-label="Ceiling height" /><span class="u-main">ft</span><input id="rs-hi" class="u-in" type="number" inputmode="decimal" min="0" step="any" aria-label="Ceiling height, extra inches" /><span class="u-in">in</span></fieldset>
-          <label>Budget in USD (optional)<input id="rs-budget" type="number" inputmode="numeric" min="0" step="50" placeholder="1500" /></label>
-          <label>Room photo (optional)<input id="rs-photo" type="file" accept="image/*" /></label>
+        <div class="rs-seg" role="radiogroup" aria-label="Units">
+          <label><input type="radio" name="unit" value="ft" /><span>Feet</span></label>
+          <label><input type="radio" name="unit" value="cm" /><span>Centimetres</span></label>
         </div>
-        <p class="fineprint">Your photo stays on your device. It is used to suggest colors and to show beside your plan. The layout is drawn from your measurements, not the photo.</p>
-        <button class="btn" type="submit">Create my layout</button>
+        <div class="rs-fields">
+          <fieldset><legend>Width</legend><div><input id="rs-w" type="number" inputmode="decimal" min="0" step="any" aria-label="Width" placeholder="12" /><span class="u-main">ft</span><input id="rs-wi" class="u-in" type="number" inputmode="decimal" min="0" step="any" aria-label="Width, extra inches" placeholder="0" /><span class="u-in">in</span></div></fieldset>
+          <fieldset><legend>Length</legend><div><input id="rs-l" type="number" inputmode="decimal" min="0" step="any" aria-label="Length" placeholder="14" /><span class="u-main">ft</span><input id="rs-li" class="u-in" type="number" inputmode="decimal" min="0" step="any" aria-label="Length, extra inches" placeholder="0" /><span class="u-in">in</span></div></fieldset>
+          <label class="rs-budgetfield"><span>Your budget <em>(optional)</em></span><div><span>$</span><input id="rs-budget" type="number" inputmode="numeric" min="0" step="50" placeholder="1500" /></div></label>
+        </div>
+        <details class="rs-more">
+          <summary>Add a photo or ceiling height <em>(optional)</em></summary>
+          <label class="rs-drop"><input id="rs-photo" type="file" accept="image/*" /><span id="rs-drop-text">📷 Choose a photo of your room</span><small>It stays on your device and is never uploaded. We use it to suggest colours.</small></label>
+          <fieldset class="rs-ceiling"><legend>Ceiling height</legend><div><input id="rs-h" type="number" inputmode="decimal" min="0" step="any" aria-label="Ceiling height" /><span class="u-main">ft</span><input id="rs-hi" class="u-in" type="number" inputmode="decimal" min="0" step="any" aria-label="Ceiling height, extra inches" /><span class="u-in">in</span></div></fieldset>
+        </details>
         <p class="rs-msg" id="rs-room-msg" role="status"></p>
       </form>
     </section>
 
-    <div id="rs-work" hidden>
+    <!-- STEP 2 -->
+    <section class="rs-step" data-step="2" aria-labelledby="h2" hidden>
+      <h2 id="h2">Arrange your furniture</h2>
+      <p class="rs-sub">Tap to add a piece, then drag it where you want it.</p>
+      <div class="rs-add" role="group" aria-label="Add furniture" id="rs-add"></div>
+      <p class="rs-msg" id="rs-msg" role="status"></p>
+      <div class="rs-planner">
+        <div class="rs-canvas">
+          <svg id="rs-plan" role="group" aria-label="Your room, seen from above"></svg>
+          <p class="rs-hint">Furniture stays inside the walls and can't overlap. Doors and windows aren't shown, so leave space for them.</p>
+        </div>
+        <div class="rs-panel" id="rs-panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="rs-step" data-step="3" aria-labelledby="h3" hidden>
+      <h2 id="h3">Choose your look</h2>
+      <p class="rs-sub">Pick a style and the colours in your room. We'll suggest decor to match. Not sure? <a href={href('/style-quiz/')}>Take the style quiz</a>.</p>
+      <div class="rs-styles" id="rs-styles" role="radiogroup" aria-label="Style"></div>
+      <p class="rs-label" id="rs-color-label">Colours in your room</p>
+      <div class="rs-chips" role="group" aria-labelledby="rs-color-label">
+        {colorNames.map((c) => <button type="button" data-color={c} aria-pressed="false"><i style={`background:${colorHex[c]}`}></i>{c[0].toUpperCase() + c.slice(1)}</button>)}
+      </div>
+      <h3 class="rs-h3">Decor ideas</h3>
+      <div class="rs-tabs" id="rs-tabs" role="tablist" aria-label="Decor type"></div>
+      <div id="rs-decor"></div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="rs-step" data-step="4" aria-labelledby="h4" hidden>
+      <h2 id="h4">Your room and shopping list</h2>
+      <div class="rs-preview">
+        <figure><svg id="rs-final" role="img" aria-label="Your finished layout"></svg><figcaption>Your layout</figcaption></figure>
+        <figure id="rs-photo-fig" hidden><img id="rs-photo-img" alt="Your room photo" /><figcaption>Your room today</figcaption></figure>
+      </div>
+      <ul class="rs-list" id="rs-list"></ul>
+      <p class="rs-total" id="rs-total"></p>
+      <div class="rs-actions">
+        <button type="button" class="btn" id="rs-copy">Copy my list</button>
+        <button type="button" id="rs-print">Print</button>
+        <button type="button" class="rs-quiet" id="rs-reset">Start over</button>
+      </div>
+      <p class="fineprint">{site.disclosure} Costs shown are Evora's rough estimates for each kind of item, not Amazon prices. Tap "View on Amazon" for the real price, and check its measurements before you buy.</p>
+    </section>
+
+    <div class="rs-nav" id="rs-nav">
       <div class="rs-budget" id="rs-bar" role="status"></div>
-
-      <section aria-labelledby="h-plan">
-        <h2 id="h-plan">3. Arrange furniture</h2>
-        <div class="rs-add" role="group" aria-label="Add furniture">
-          {presets.map((p) => <button type="button" data-add={p.id}>+ {p.label}</button>)}
-        </div>
-        <p class="rs-msg" id="rs-msg" role="status"></p>
-        <div class="rs-planner">
-          <div>
-            <svg id="rs-plan" role="group" aria-label="Room plan, seen from above"></svg>
-            <p class="fineprint">Drag to move, or select an item and use the arrow keys. Items snap to walls and can't overlap. Doors and windows aren't drawn, so leave space for them.</p>
-          </div>
-          <div class="rs-panel" id="rs-panel" aria-live="polite"></div>
-        </div>
-      </section>
-
-      <section aria-labelledby="h-style">
-        <h2 id="h-style">4. Style and decorate</h2>
-        <p class="rs-note">Not sure of your style? <a href={href('/style-quiz/')}>Take the style quiz</a>.</p>
-        <div class="rs-chips" id="rs-styles" role="group" aria-label="Style"></div>
-        <p class="rs-label" id="rs-color-label">Colors in your room</p>
-        <div class="rs-chips" role="group" aria-labelledby="rs-color-label">
-          {colorNames.map((c) => <button type="button" data-color={c} aria-pressed="false"><i style={`background:${colorHex[c]}`}></i>{c}</button>)}
-        </div>
-        <div id="rs-decor"></div>
-      </section>
-
-      <section aria-labelledby="h-preview">
-        <h2 id="h-preview">5. Preview and shopping list</h2>
-        <div class="rs-preview">
-          <figure><svg id="rs-final" role="img" aria-label="Preview of your layout"></svg><figcaption>Your layout in your style's colors</figcaption></figure>
-          <figure id="rs-photo-fig" hidden><img id="rs-photo-img" alt="Your room photo" /><figcaption>Your room today</figcaption></figure>
-        </div>
-        <div class="rs-thumbs" id="rs-thumbs"></div>
-        <ul class="rs-list" id="rs-list"></ul>
-        <p class="rs-total" id="rs-total"></p>
-        <p class="fineprint">{site.disclosure} Budget ranges are Evora's rough planning estimates by item type. They are not Amazon prices and not a quote. Check the current price and measurements on Amazon before you buy.</p>
-        <div class="rs-actions">
-          <button type="button" class="btn" id="rs-copy">Copy list</button>
-          <button type="button" id="rs-print">Print</button>
-          <button type="button" id="rs-reset">Start over</button>
-        </div>
-      </section>
+      <div class="rs-navbtns">
+        <button type="button" id="rs-back">Back</button>
+        <button type="button" class="btn" id="rs-next">Next</button>
+      </div>
     </div>
   </div>
 
@@ -126,69 +140,159 @@ const ld = [pageLd('WebPage', { name: title, description, path: '/room-studio/' 
 </Base>
 
 <style is:global>
+  .rs { --r: 14px; --soft: color-mix(in srgb, var(--cta) 9%, var(--paper)); padding-bottom: 7.5rem; }
   .rs [hidden] { display: none !important; }
-  .rs section { margin-top: 2.5rem; }
-  .rs h2 { margin-bottom: 0.9rem; }
-  .rs-lede, .rs-note { color: var(--muted); max-width: 60ch; }
+  .rs-hero { max-width: 40rem; margin-bottom: 1.5rem; }
+  .rs-hero p, .rs-sub { color: var(--muted); margin: 0.6rem 0 0; }
+  .rs h2 { font-size: clamp(1.35rem, 3.5vw, 1.8rem); margin: 2rem 0 0.9rem; }
+  .rs-step > h2:first-child { margin-top: 0.5rem; }
+  .rs-h3 { font-size: 1.2rem; margin: 2rem 0 0.7rem; }
+  .rs-msg { min-height: 1.4em; margin: 0.6rem 0 0; color: var(--mark); font-weight: 500; }
+  .rs-tip { background: var(--soft); border-radius: var(--r); padding: 0.8rem 1rem; margin: 1rem 0 0; }
+  .rs input, .rs select, .rs button:not(.btn) { font: inherit; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 0.55rem 0.9rem; min-height: 2.9rem; }
+  .rs button:not(.btn) { cursor: pointer; font-weight: 550; }
+  .rs button:not(.btn):hover:not(:disabled) { border-color: var(--cta); }
+  .rs button:disabled { opacity: 0.4; cursor: default; }
+  .rs .btn { border: 0; border-radius: 12px; min-height: 2.9rem; padding: 0.6rem 1.3rem; cursor: pointer; font: inherit; font-weight: 650; }
+  .rs button[aria-pressed='true'], .rs button[aria-checked='true'] { border-color: var(--cta); background: var(--soft); }
+
+  /* Progress */
+  .rs-steps { list-style: none; display: flex; gap: 0.4rem; padding: 0; margin: 0 0 1.5rem; }
+  .rs-steps li { flex: 1; min-width: 0; }
+  #rs-plan, #rs-final { -webkit-touch-callout: none; }
+  .rs-steps button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.5rem 0.2rem; border: 0 !important; background: none !important; border-bottom: 4px solid var(--line) !important; border-radius: 0 !important; min-height: 0; font-size: 0.85rem; color: var(--muted); }
+  .rs-steps button b { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .rs-steps .done button { border-bottom-color: color-mix(in srgb, var(--cta) 45%, var(--line)) !important; color: var(--ink); }
+  .rs-steps .now button { border-bottom-color: var(--cta) !important; color: var(--ink); font-weight: 700; }
+
+  /* Step 1 */
+  .rs-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; }
+  .rs-choice { display: flex; gap: 0.8rem; align-items: center; border: 1.5px solid var(--line); border-radius: var(--r); padding: 0.9rem 1rem; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .rs-choice:hover { border-color: var(--cta); }
+  .rs-choice:has(:checked) { border-color: var(--cta); background: var(--soft); box-shadow: 0 0 0 1px var(--cta); }
+  .rs-choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .rs-choice:has(:focus-visible) { outline: 3px solid var(--cta); outline-offset: 2px; }
+  .rs-emoji { font-size: 1.9rem; line-height: 1; }
+  .rs-choice small { display: block; color: var(--muted); line-height: 1.35; }
+  .rs-seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 1rem; }
+  .rs-seg label { cursor: pointer; }
+  .rs-seg input { position: absolute; opacity: 0; }
+  .rs-seg span { display: block; padding: 0.4rem 1rem; border-radius: 9px; }
+  .rs-seg :checked + span { background: var(--cta); color: var(--cta-ink); font-weight: 650; }
+  .rs-seg label:has(:focus-visible) { outline: 3px solid var(--cta); border-radius: 9px; }
+  .rs-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+  .rs-fields fieldset, .rs-ceiling { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .rs legend, .rs-budgetfield > span:first-child { font-weight: 650; padding: 0; margin-bottom: 0.35rem; display: block; }
+  .rs legend em, .rs-budgetfield em, .rs-more em { font-weight: 400; color: var(--muted); font-style: normal; }
+  .rs-fields fieldset > div, .rs-budgetfield > div, .rs-ceiling > div { display: flex; align-items: center; gap: 0.4rem; }
+  .rs-fields input[type='number'], .rs-ceiling input { width: 100%; max-width: 6rem; font-size: 1.1rem; }
+  .rs-budgetfield { display: block; }
+  .rs-budgetfield input { max-width: 9rem; }
+  .rs-more { margin-top: 1.25rem; border: 1.5px solid var(--line); border-radius: var(--r); padding: 0.8rem 1rem; }
+  .rs-more summary { cursor: pointer; font-weight: 600; }
+  .rs-drop { display: grid; gap: 0.3rem; margin: 1rem 0; border: 2px dashed var(--line); border-radius: var(--r); padding: 1.2rem; text-align: center; cursor: pointer; }
+  .rs-drop:hover { border-color: var(--cta); }
+  .rs-drop span { font-weight: 600; }
+  .rs-drop small { color: var(--muted); }
+  .rs-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .rs-drop:has(:focus-visible) { outline: 3px solid var(--cta); outline-offset: 2px; }
+
+  /* Step 2 */
+  .rs-add { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1rem 0 0; }
+  @media (min-width: 40rem) { .rs-add { grid-template-columns: repeat(6, 1fr); } }
+  .rs-add button { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.6rem 0.2rem; line-height: 1.2; font-size: 0.9rem; }
+  .rs-add button span { font-size: 1.5rem; }
+  .rs-planner { display: grid; gap: 1.25rem; margin-top: 0.5rem; }
+  .rs-planner > * { min-width: 0; }
+  @media (min-width: 56rem) { .rs-planner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } .rs-panel { position: sticky; top: 1rem; } }
+  .rs-canvas { background: var(--soft); border-radius: var(--r); padding: 0.6rem; }
+  #rs-plan, #rs-final { display: block; width: 100%; max-height: 72vh; user-select: none; -webkit-user-select: none; }
+  .rs-floor { fill: var(--paper); stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+  .rs-grid { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.7; }
+  .rs-dim { fill: var(--muted); font-family: var(--text); text-anchor: middle; dominant-baseline: middle; }
   .rs-dev { max-width: 60ch; margin: 1rem 0 0; padding: 0.8rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--cta); border-radius: 8px; background: var(--tile); font-size: 0.95rem; }
   .rs-dev strong { display: block; }
-  .rs-msg { min-height: 1.4em; margin: 0.6rem 0; color: var(--mark); font-size: 0.95rem; }
-  .rs input, .rs select, .rs button:not(.btn) { font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.7rem; min-height: 2.6rem; }
-  .rs button { cursor: pointer; }
-  .rs button:disabled { opacity: 0.45; cursor: default; }
-  .rs button[aria-pressed='true'] { border-color: var(--cta); box-shadow: inset 0 0 0 1px var(--cta); }
-  .rs-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.6rem; }
-  .rs-choice { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem; cursor: pointer; }
-  .rs-choice:has(:checked) { border-color: var(--cta); box-shadow: inset 0 0 0 1px var(--cta); }
-  .rs-choice input { min-height: 0; margin-top: 0.3rem; }
-  .rs-choice small { display: block; color: var(--muted); }
-  .rs-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.9rem; align-items: end; }
-  .rs-fields label { display: grid; gap: 0.25rem; min-width: 0; }
-  .rs-fields fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 0.35rem; align-items: center; min-width: 0; }
-  .rs-fields fieldset input { width: 5.5rem; }
-  .rs-fields input[type='file'] { max-width: 100%; }
-  .rs-budget { position: sticky; top: 0; z-index: 5; background: var(--paper); border-block: 1px solid var(--line); padding: 0.5rem 0; margin-top: 2rem; font-size: 0.95rem; }
-  .rs-budget[data-state='over'] { color: var(--mark); }
-  .rs-budget meter { display: block; width: 100%; height: 0.6rem; }
-  .rs-add, .rs-chips, .rs-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .rs-chips i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.35rem; border: 1px solid #8886; }
-  .rs-label { margin: 1rem 0 0.4rem; font-weight: 600; }
-  .rs-planner, .rs-preview { display: grid; gap: 1.25rem; }
-  .rs-planner > *, .rs-preview > * { min-width: 0; }
-  @media (min-width: 52rem) { .rs-planner { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; } .rs-preview { grid-template-columns: 1fr 1fr; } }
-  #rs-plan, #rs-final { display: block; width: 100%; max-height: 70vh; user-select: none; -webkit-user-select: none; }
-  .rs-floor { fill: var(--tile); stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
-  .rs-grid { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
   #rs-plan .rs-item { cursor: grab; touch-action: none; }
-  .rs-item rect { fill: var(--paper); stroke: var(--muted); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-  .rs-item.sel rect { stroke: var(--cta); stroke-width: 3.5px; }
-  .rs-item.locked { cursor: default; }
+  #rs-plan .rs-item:active { cursor: grabbing; }
+  .rs-item rect { stroke: #14202bb0; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .rs-item.sel rect { stroke: var(--cta); stroke-width: 4px; }
+  .rs-item.locked { cursor: default !important; }
   .rs-item.locked rect { stroke-dasharray: 6 4; }
-  .rs-item text { fill: var(--ink); font-family: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-  .rs-panel { border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
-  .rs-panel h3 { font-size: 1.15rem; }
-  .rs-panel .rs-actions { margin: 0.75rem 0; }
-  .rs-nudge { display: flex; gap: 0.4rem; }
-  .rs-check { display: flex; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
-  .rs-check input { min-height: 0; }
-  .rs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: 0.9rem; margin: 0.6rem 0; }
-  .rs-card { display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem; font-size: 0.9rem; min-width: 0; }
-  .rs-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; background: var(--tile); }
-  .rs-card .btn { font-size: 0.85rem; padding: 0.45rem 0.6rem; }
-  .rs-decor-group { margin-top: 1.5rem; }
-  /* One swipeable row per decor type keeps the page short on phones. */
-  .rs-decor-group .rs-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 10rem; overflow-x: auto; padding-bottom: 0.4rem; }
-  .rs figure { margin: 0; }
-  .rs figure img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; }
-  .rs figcaption { color: var(--muted); font-size: 0.9rem; }
-  .rs-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-  .rs-thumbs img { width: 4.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; }
-  .rs-list { list-style: none; padding: 0; }
-  .rs-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; border-bottom: 1px solid var(--line); padding: 0.7rem 0; }
-  .rs-list small { display: block; color: var(--muted); }
-  .rs-total { font-weight: 600; }
+  .rs-item text { fill: #14202b; font-family: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; font-weight: 600; }
+  .rs-hint { color: var(--muted); font-size: 0.88rem; margin: 0.5rem 0.2rem 0; }
+  .rs-panel { border: 1.5px solid var(--line); border-radius: var(--r); padding: 1.1rem; }
+  .rs-panel h3 { font-size: 1.25rem; }
+  .rs-panel .meta { margin: 0.2rem 0 0; }
+  .rs-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1rem 0; }
+  .rs-tools button { padding: 0.5rem 0.3rem; font-size: 0.92rem; }
+  .rs-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 1rem; }
+  .rs-pad button { padding: 0.3rem; font-size: 1.1rem; }
+  .rs-field { display: grid; gap: 0.25rem; font-weight: 600; margin-bottom: 0.7rem; }
+  .rs-field select { font-weight: 400; width: 100%; }
+  .rs-check { display: flex; gap: 0.6rem; align-items: center; margin: 0.4rem 0 1rem; }
+  .rs-check input { width: 1.3rem; height: 1.3rem; min-height: 0; accent-color: var(--cta); }
+  .rs-cost { background: var(--soft); border-radius: 12px; padding: 0.7rem 0.9rem; }
+  .rs-cost small { display: block; color: var(--muted); }
+  .rs-sec { font-size: 1rem; margin: 1.1rem 0 0.2rem; }
+  .rs-empty { color: var(--muted); margin: 0.5rem 0; }
+
+  /* Product cards */
+  .rs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 0.9rem; margin: 0.8rem 0; }
+  .rs-card { display: flex; flex-direction: column; gap: 0.45rem; border: 1.5px solid var(--line); border-radius: var(--r); padding: 0.6rem; font-size: 0.92rem; min-width: 0; background: var(--paper); }
+  .rs-card.on { border-color: var(--cta); box-shadow: 0 0 0 1px var(--cta); }
+  .rs-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--tile); }
+  .rs-card a:not(.btn) { text-decoration: none; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .rs-card small { color: var(--muted); }
+  .rs-card .why { color: var(--cta); font-weight: 600; }
+  .rs-card button, .rs-card .btn { width: 100%; font-size: 0.9rem; padding: 0.5rem 0.6rem !important; min-height: 2.5rem !important; }
+  .rs-card .btn { margin-top: auto; }
+
+  /* Step 3 */
+  .rs-styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.6rem; }
+  .rs-styles button { display: grid; gap: 0.5rem; text-align: left; padding: 0.7rem; }
+  .rs-swatch { display: flex; height: 1.6rem; border-radius: 8px; overflow: hidden; }
+  .rs-swatch i { flex: 1; }
+  .rs-label { margin: 1.5rem 0 0.5rem; font-weight: 650; }
+  .rs-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .rs-chips button { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px !important; padding: 0.4rem 0.9rem !important; min-height: 2.5rem !important; }
+  .rs-chips i { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid #8886; }
+  .rs-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: thin; }
+  .rs-tabs button { white-space: nowrap; border-radius: 999px !important; flex: none; }
+  .rs-tabs button[aria-selected='true'] { background: var(--cta); color: var(--cta-ink); border-color: var(--cta); }
+  .rs-tabs span { opacity: 0.8; font-weight: 400; }
+
+  /* Step 4 */
+  .rs-preview { display: grid; gap: 1rem; }
+  .rs-preview > * { min-width: 0; }
+  @media (min-width: 48rem) { .rs-preview { grid-template-columns: 1fr 1fr; } }
+  .rs figure { margin: 0; background: var(--soft); border-radius: var(--r); padding: 0.6rem; }
+  .rs figure img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; }
+  .rs figcaption { color: var(--muted); font-size: 0.9rem; text-align: center; margin-top: 0.3rem; }
+  .rs-list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.7rem; }
+  .rs-list li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 0.2rem 0.9rem; align-items: center; border: 1.5px solid var(--line); border-radius: var(--r); padding: 0.7rem; }
+  .rs-list img, .rs-list .rs-ph { width: 4rem; height: 4rem; border-radius: 10px; object-fit: cover; background: var(--tile); display: grid; place-items: center; font-size: 1.6rem; }
+  .rs-list b { display: block; line-height: 1.3; }
+  .rs-list small { color: var(--muted); display: block; }
+  .rs-list .btn { grid-column: 1 / -1; font-size: 0.9rem; padding: 0.5rem 0.8rem !important; min-height: 2.5rem !important; }
+  @media (min-width: 40rem) { .rs-list li { grid-template-columns: 4rem minmax(0, 1fr) auto; } .rs-list .btn { grid-column: auto; } }
+  .rs-total { font: 650 1.3rem var(--display); margin: 1.2rem 0; }
+  .rs-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .rs-quiet { border-color: transparent !important; color: var(--muted) !important; background: none !important; }
+
+  /* Bottom bar */
+  .rs-nav { position: fixed; inset: auto 0 0 0; z-index: 20; background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px #0000000d; padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+  .rs-nav > * { max-width: 72rem; margin-inline: auto; }
+  .rs-budget { font-size: 0.92rem; margin-bottom: 0.5rem; }
+  .rs-budget[data-state='over'] b { color: var(--mark); }
+  .rs-budget meter { display: block; width: 100%; height: 0.5rem; margin-top: 0.3rem; }
+  .rs-navbtns { display: flex; justify-content: space-between; gap: 0.6rem; }
+  .rs-navbtns .btn { flex: 1; max-width: 16rem; }
+  .rs-navbtns #rs-back { min-width: 6rem; }
+
   @media print {
-    .top, .foot, .rs section:not([aria-labelledby='h-preview']), .rs-budget, .rs-actions, .rs-lede, .rs-dev, .rs > h1 { display: none !important; }
-    .rs-list a[href^='http']::after { content: ' ' attr(href); font-size: 0.7rem; word-break: break-all; }
+    .top, .foot, .rs-nav, .rs-steps, .rs-hero, .rs-dev, .rs-actions, .rs-step:not([data-step='4']) { display: none !important; }
+    .rs-step[data-step='4'] { display: block !important; }
+    .rs-list a.btn::after { content: ' ' attr(href); font-size: 0.7rem; word-break: break-all; }
+    .rs-list .btn { background: none; color: #000; padding: 0 !important; }
   }
 </style>
